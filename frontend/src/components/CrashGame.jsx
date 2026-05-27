@@ -19,9 +19,9 @@ const CrashGame = () => {
 
   return (
     <div className="crash-container">
-      <div className="game-screen" aria-live="polite">
+      <div className="game-screen" aria-live="polite" translate="no">
         <motion.h1
-          className={`multiplier ${hasCrashed ? 'text-danger' : 'text-success'}`}
+          className={`multiplier notranslate ${hasCrashed ? 'text-danger' : 'text-success'}`}
           animate={{ scale: isPlaying ? [1, 1.1, 1] : 1 }}
           transition={{ repeat: isPlaying ? Infinity : 0, duration: 0.5 }}
         >
