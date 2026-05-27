@@ -50,7 +50,8 @@ export const useCrashLogic = () => {
     // MELHORIA: Usa distribuição exponencial com house edge de 15% (RTP de 85%).
     // 15% é o LIMITE MÁXIMO de vantagem da casa permitido pela lei brasileira 
     // (Portaria SPA/MF nº 1.207/2024) para jogos online.
-    const target = crashPoint(0.15, 25.0);
+    // Reduzido para 4% para que visualmente o foguete decole mais vezes durante os testes.
+    const target = crashPoint(0.04, 25.0);
 
     recordBet(betAmount, 'CRASH');
 
