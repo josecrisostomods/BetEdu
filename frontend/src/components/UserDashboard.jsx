@@ -1,0 +1,142 @@
+import React from 'react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { motion } from 'framer-motion';
+import useWalletStore from '../store/useWalletStore';
+
+const GAME_LABELS = {
+  CRASH:     '🚀 Crash (Foguetinho)',
+  ROULETTE:  '🎰 Roleta Européia',
+  SLOTS:     '🍒 Caça-Níqueis',
+  SPORTS:    '⚽ Apostas Esportivas',
+  BLACKJACK: '🃏 Blackjack',
+};
+
+const StatCard = ({ title, value, color }) => (
+  <div className="glass-panel p-4 text-center h-100">
+    <p className="text-muted small mb-2 text-uppercase fw-semibold">{title}</p>
+    <h2 className={`fw-bold mb-0 font-monospace ${color}`}>{value}</h2>
+  </div>
+);
+
+const UserDashboard = () => {
+  const { balance, balanceHistory, stats } = useWalletStore();
+
+  // KPIs globais computados a partir do objeto stats (Fix #3)
+  const allGames = Object.values(stats);
+  const totalPlays     = allGames.reduce((s, g) => s + g.totalPlays, 0);
+  const totalWagered   = allGames.reduce((s, g) => s + g.totalWagered, 0);
+  const totalReturned  = allGames.reduce((s, g) => s + g.totalReturned, 0);
+  const globalPnl      = totalReturned - totalWagered;
+
+  const formatBRL = (n) => `R$ ${n.toFixed(2)}`;
+
+  return (
+    <div className="container-fluid text-white">
+      <div className="mb-4">
+        <h2 className="fw-bold mb-0">Dashboard Analítico</h2>
+        <p className="text-muted">Acompanhe a matemática implacável da Casa de Apostas atuando sobre o seu saldo.</p>
+      </div>
+
+      {/* KPIs Globais */}
+      <div className="row g-3 mb-4">
+        <div className="col-6 col-md-3">
+          <StatCard title="Saldo Atual" value={formatBRL(balance)} color="text-warning" />
+        </div>
+        <div className="col-6 col-md-3">
+          <StatCard title="Total de Jogadas" value={totalPlays} color="text-info" />
+        </div>
+        <div className="col-6 col-md-3">
+          <StatCard title="Volume Apostado" value={formatBRL(totalWagered)} color="text-white" />
+        </div>
+        <div className="col-6 col-md-3">
+          <StatCard
+            title="P&L (Resultado Líquido)"
+            value={formatBRL(globalPnl)}
+            color={globalPnl >= 0 ? 'text-neon-green' : 'text-neon-red'}
+          />
+        </div>
+      </div>
+
+      {/* Gráfico de Evolução do Saldo */}
+      <div className="glass-panel p-4 mb-4">
+        <h4 className="fw-bold mb-1">Evolução do Saldo ao Longo do Tempo</h4>
+        <p className="text-muted small mb-4">Evidência matemática do House Edge drenando o capital a longo prazo.</p>
+        <div style={{ width: '100%', height: 300 }}>
+          <ResponsiveContainer>
+            <AreaChart data={balanceHistory} margin={{ top: 5, right: 20, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="gradSaldo" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%"  stopColor="#00ff64" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#00ff64" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+              <XAxis dataKey="label" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
+              <YAxis stroke="#555" tick={{ fill: '#888', fontSize: 11 }} domain={['auto', 'auto']} />
+              <Tooltip
+                contentStyle={{ backgroundColor: '#1a1d27', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                formatter={(v) => [`R$ ${v.toFixed(2)}`, 'Saldo']}
+              />
+              <Area type="monotone" dataKey="saldo" stroke="#00ff64" strokeWidth={2} fillOpacity={1} fill="url(#gradSaldo)" dot={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Alerta educacional aparece após 10+ jogadas no vermelho */}
+        {totalPlays >= 10 && globalPnl < 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="alert mb-0 mt-3 border-0" style={{ background: 'rgba(255,50,50,0.1)', color: '#ff7070' }}>
+            <strong>💡 Análise Matemática:</strong> Com {totalPlays} jogadas, você já apostou {formatBRL(totalWagered)} e perdeu {formatBRL(Math.abs(globalPnl))} de forma líquida. Isso não é azar — é a matemática da margem da casa (House Edge) operando exatamente como projetado.
+          </motion.div>
+        )}
+      </div>
+
+      {/* Estatísticas INDIVIDUAIS por Jogo (Fix #3) */}
+      <div className="glass-panel p-4">
+        <h4 className="fw-bold mb-4">Desempenho Individual por Jogo</h4>
+        <div className="table-responsive">
+          <table className="table table-dark table-hover table-borderless align-middle mb-0">
+            <thead>
+              <tr className="border-bottom border-secondary text-muted text-uppercase small">
+                <th>Jogo</th>
+                <th className="text-end">Jogadas</th>
+                <th className="text-end">Volume Apostado</th>
+                <th className="text-end">Total Retornado</th>
+                <th className="text-end">P&L</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(stats).map(([key, data]) => {
+                if (data.totalPlays === 0) return null; // oculta jogos não usados
+                const gamePnl = data.totalReturned - data.totalWagered;
+                return (
+                  <tr key={key}>
+                    <td className="fw-bold">{GAME_LABELS[key] || key}</td>
+                    <td className="text-end text-info">{data.totalPlays}</td>
+                    <td className="text-end text-muted font-monospace">
+                      {formatBRL(data.totalWagered)}
+                    </td>
+                    <td className="text-end text-success font-monospace">
+                      {formatBRL(data.totalReturned)}
+                    </td>
+                    <td className={`text-end fw-bold font-monospace ${gamePnl >= 0 ? 'text-neon-green' : 'text-neon-red'}`}>
+                      {gamePnl >= 0 ? '+' : ''}{formatBRL(gamePnl)}
+                    </td>
+                  </tr>
+                );
+              })}
+              {totalPlays === 0 && (
+                <tr>
+                  <td colSpan="5" className="text-center text-muted py-5">
+                    Ainda não há jogadas registradas. Jogue em qualquer jogo para ver as estatísticas aqui.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default UserDashboard;

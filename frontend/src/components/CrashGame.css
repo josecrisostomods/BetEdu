@@ -1,0 +1,58 @@
+.crash-container {
+  padding: 20px;
+  border-radius: 10px;
+  background-color: #f8f9fa;
+  position: relative;
+}
+
+.game-screen {
+  background-color: #212529;
+  color: white;
+  padding: 40px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.multiplier {
+  font-size: 4rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+.crash-text {
+  color: #dc3545;
+  margin-top: 10px;
+}
+
+.herd-behavior-panel {
+  text-align: left;
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.herd-behavior-panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  border-radius: 10px;
+}
+
+.educational-alert {
+  margin: 0;
+  max-width: 90%;
+}
