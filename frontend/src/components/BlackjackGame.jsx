@@ -77,14 +77,14 @@ const BlackjackGame = () => {
               </div>
             </div>
             <div className="col-12">
-              <button className="btn btn-warning btn-lg fw-bold px-5" onClick={startGame}>
-                DAR AS CARTAS (DEAL)
+              <button className="btn btn-primary-custom w-100 fw-bold py-2 fs-5 text-uppercase mt-2" onClick={startGame}>
+                APOSTAR E JOGAR
               </button>
             </div>
           </>
         ) : (
           <div className="col-12 d-flex justify-content-center gap-3">
-            <button className="btn btn-primary btn-lg fw-bold px-4" onClick={hit}>
+            <button className="btn btn-primary-custom btn-lg fw-bold px-4" onClick={hit}>
               PEDIR CARTA (HIT)
             </button>
             <button className="btn btn-danger btn-lg fw-bold px-4" onClick={stand}>

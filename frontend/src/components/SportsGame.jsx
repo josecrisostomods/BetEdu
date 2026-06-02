@@ -109,12 +109,8 @@ const SportsGame = () => {
                   <span className="text-neon-green">R$ {(betAmount * betSlip.odds).toFixed(2)}</span>
                 </div>
 
-                <button 
-                  className={`btn w-100 py-3 fw-bold ${isProcessing ? 'btn-secondary' : 'bg-neon-green text-dark'}`}
-                  onClick={placeBet}
-                  disabled={isProcessing}
-                >
-                  {isProcessing ? 'Processando Aposta...' : 'APOSTAR'}
+                <button className="btn btn-primary-custom w-100 fw-bold py-2 fs-5 text-uppercase mt-2" onClick={placeBet} disabled={isProcessing}>
+                  {isProcessing ? 'PROCESSANDO...' : 'CONFIRMAR APOSTA'}
                 </button>
 
                 {matchResult && (

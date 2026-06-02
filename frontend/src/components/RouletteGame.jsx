@@ -85,8 +85,8 @@ const RouletteGame = () => {
               />
             </div>
           </div>
-          <div className="col-12 col-md-4 d-flex align-items-end mb-3">
-            <button className="btn bg-neon-green text-dark fw-bold w-100 py-2 fs-5" onClick={spin} disabled={isSpinning}>
+          <div className="col-12 col-md-8 d-flex align-items-end mb-3">
+            <button className="btn btn-primary-custom w-100 fw-bold py-2 fs-5 text-uppercase" onClick={spin} disabled={isSpinning}>
               {isSpinning ? 'GIRANDO...' : 'APOSTAR E GIRAR'}
             </button>
           </div>

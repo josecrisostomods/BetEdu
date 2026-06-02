@@ -54,11 +54,11 @@ const CrashGame = () => {
           />
         </div>
         {!isPlaying ? (
-          <button className="btn btn-primary w-100 py-2 fw-bold" onClick={startGame} aria-label="Iniciar Jogo">
+          <button className="btn btn-primary-custom w-100 fw-bold py-3 fs-5 text-uppercase" onClick={startGame} aria-label="Iniciar Jogo">
             Apostar
           </button>
         ) : (
-          <button className="btn btn-success w-100 py-2 fw-bold" onClick={cashOut} aria-label="Sacar Dinheiro">
+          <button className="btn btn-primary-custom w-100 py-3 fw-bold fs-5 text-uppercase" onClick={cashOut} aria-label="Sacar Dinheiro">
             Sacar agora
           </button>
         )}

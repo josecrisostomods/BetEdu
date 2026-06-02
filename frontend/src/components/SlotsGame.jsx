@@ -48,9 +48,9 @@ const SlotsGame = () => {
             />
           </div>
         </div>
-        <div className="col-12">
-          <button className="btn btn-warning btn-lg fw-bold px-5" onClick={spin} disabled={isSpinning}>
-            JOGAR (SPIN)
+        <div className="col-12 col-md-8 d-flex align-items-end mb-3">
+          <button className="btn btn-primary-custom w-100 fw-bold py-2 fs-5 text-uppercase" onClick={spin} disabled={isSpinning}>
+            {isSpinning ? 'GIRANDO...' : 'JOGAR (SPIN)'}
           </button>
         </div>
       </div>
