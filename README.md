@@ -1,4 +1,4 @@
-# 🎲 BetEdu (TruthBet Educational Platform)
+# 🎲 BetEdu (BetEdu Educational Platform)
 
 BetEdu é uma plataforma educacional desenvolvida para simular ambientes de apostas e, principalmente, **conscientizar os usuários sobre as armadilhas psicológicas e matemáticas** presentes nestes sistemas. Ao invés de um cassino real, o BetEdu é uma ferramenta de aprendizado prático que expõe os gatilhos usados pelas plataformas reais para prender a atenção e o dinheiro dos jogadores.
 
@@ -85,4 +85,4 @@ docker-compose down
 
 ## 💡 Propósito Educacional
 
-O TruthBet **não promove apostas**. Pelo contrário, seu código fonte e suas interfaces são construídas para revelar as regras muitas vezes injustas e as táticas psicológicas utilizadas por operadoras de jogos de azar para viciar usuários. Use esta ferramenta para aprender e disseminar a educação sobre os perigos do vício em apostas.
+O BetEdu **não promove apostas**. Pelo contrário, seu código fonte e suas interfaces são construídas para revelar as regras muitas vezes injustas e as táticas psicológicas utilizadas por operadoras de jogos de azar para viciar usuários. Use esta ferramenta para aprender e disseminar a educação sobre os perigos do vício em apostas.

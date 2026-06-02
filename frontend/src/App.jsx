@@ -33,7 +33,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       <div className={`sidebar shadow-lg ${isOpen ? 'open' : ''}`}>
         <div className="p-4 d-flex align-items-center gap-2 mb-4">
           <Gamepad2 size={32} className="text-neon-green" />
-          <h3 className="m-0 fw-bold text-white">TruthBet</h3>
+          <h3 className="m-0 fw-bold text-white">BetEdu</h3>
         </div>
         <div className="flex-grow-1 overflow-auto">
           {links.map((link) => (

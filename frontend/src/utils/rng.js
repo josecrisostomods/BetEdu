@@ -1,5 +1,5 @@
 /**
- * rng.js — Utilitário de Aleatoriedade para a TruthBet
+ * rng.js — Utilitário de Aleatoriedade para a BetEdu
  *
  * O Math.random() nativo do JS é um PRNG (Pseudo-Random Number Generator)
  * suficientemente bom para fins educacionais, mas a forma como a maioria

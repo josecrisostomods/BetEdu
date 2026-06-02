@@ -96,7 +96,7 @@ const CrashGame = ({ userId, balance }) => {
       body: JSON.stringify({ userId, gameType: 'CRASH', triggerType })
     });
     */
-    console.log(`[TruthBet] Trigger registrado: ${triggerType}`);
+    console.log(`[BetEdu] Trigger registrado: ${triggerType}`);
   };
 
   return (
