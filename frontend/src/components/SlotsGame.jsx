@@ -15,13 +15,12 @@ const SlotsGame = () => {
 
   return (
     <div className="game-container text-center">
-      <div className="game-screen bg-dark text-white p-5 rounded-3 mb-4">
+      <div className="game-screen bg-dark text-white p-3 p-md-5 rounded-3 mb-4">
         <div className="d-flex justify-content-center gap-3">
           {reels.map((symbol, idx) => (
             <motion.div 
               key={idx}
-              className="bg-light text-dark rounded-3 d-flex align-items-center justify-content-center border border-4 border-warning shadow"
-              style={{ width: 100, height: 120, fontSize: '4rem', overflow: 'hidden' }}
+              className="bg-light text-dark rounded-3 d-flex align-items-center justify-content-center border border-4 border-warning shadow slot-reel"
             >
               <motion.div
                 animate={isSpinning ? { y: [0, -100, 100, 0] } : { y: 0 }}
@@ -35,15 +34,19 @@ const SlotsGame = () => {
       </div>
 
       <div className="row justify-content-center">
-        <div className="col-8 col-md-4 mb-3">
+        <div className="col-12 col-md-4 mb-3">
           <label className="form-label fw-bold">Valor da Aposta</label>
-          <input 
-            type="number" 
-            className="form-control" 
-            value={betAmount} 
-            onChange={e => setBetAmount(Number(e.target.value))} 
-            disabled={isSpinning}
-          />
+          <div className="input-group">
+            <span className="input-group-text bg-dark text-white border-secondary">R$</span>
+            <input 
+              type="number" 
+              className="form-control form-control-dark fw-bold fs-5" 
+              value={betAmount} 
+              onChange={e => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))} 
+              placeholder="Ex: 10"
+              disabled={isSpinning}
+            />
+          </div>
         </div>
         <div className="col-12">
           <button className="btn btn-warning btn-lg fw-bold px-5" onClick={spin} disabled={isSpinning}>

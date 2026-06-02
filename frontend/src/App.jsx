@@ -104,7 +104,7 @@ const HeaderBar = ({ toggleSidebar }) => {
 
       {/* God Mode Modal */}
       {showGodMode && (
-        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.8)' }}>
+        <div className="modal show d-block god-mode-overlay">
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
               <div className="modal-header">

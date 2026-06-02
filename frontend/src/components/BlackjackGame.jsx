@@ -29,8 +29,7 @@ const BlackjackGame = () => {
               <motion.div 
                 key={idx} 
                 initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }}
-                className="bg-white text-dark fw-bold rounded shadow-sm d-flex align-items-center justify-content-center"
-                style={{ width: 60, height: 90, fontSize: '1.5rem' }}
+                className="bg-white text-dark fw-bold rounded shadow-sm d-flex align-items-center justify-content-center blackjack-card"
               >
                 {isPlaying && idx === 1 ? '?' : card}
               </motion.div>
@@ -45,8 +44,7 @@ const BlackjackGame = () => {
               <motion.div 
                 key={idx} 
                 initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }}
-                className="bg-white text-dark fw-bold rounded shadow-sm d-flex align-items-center justify-content-center border border-info border-3"
-                style={{ width: 60, height: 90, fontSize: '1.5rem' }}
+                className="bg-white text-dark fw-bold rounded shadow-sm d-flex align-items-center justify-content-center border border-info border-3 blackjack-card"
               >
                 {card}
               </motion.div>
@@ -67,12 +65,16 @@ const BlackjackGame = () => {
           <>
             <div className="col-8 col-md-4 mb-3">
               <label className="form-label fw-bold">Sua Aposta</label>
-              <input 
-                type="number" 
-                className="form-control text-center fw-bold" 
-                value={betAmount} 
-                onChange={e => setBetAmount(Number(e.target.value))} 
-              />
+              <div className="input-group">
+                <span className="input-group-text bg-dark text-white border-secondary">R$</span>
+                <input 
+                  type="number" 
+                  className="form-control form-control-dark fw-bold fs-5 text-center" 
+                  value={betAmount} 
+                  onChange={e => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))} 
+                  placeholder="Ex: 10"
+                />
+              </div>
             </div>
             <div className="col-12">
               <button className="btn btn-warning btn-lg fw-bold px-5" onClick={startGame}>

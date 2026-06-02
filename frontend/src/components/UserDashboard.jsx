@@ -33,7 +33,7 @@ const UserDashboard = () => {
   return (
     <div className="container-fluid text-white">
       <div className="mb-4">
-        <h2 className="fw-bold mb-0">Dashboard Analítico</h2>
+        <h2 className="fw-bold mb-0 text-neon-green">Dashboard Analítico</h2>
         <p className="text-muted">Acompanhe a matemática implacável da Casa de Apostas atuando sobre o seu saldo.</p>
       </div>
 

@@ -1,7 +1,7 @@
 package br.com.betedu.domain.ports;
 
-import br.com.betedu.domain.models.Bet;
-import br.com.betedu.domain.models.GameResult;
+import br.com.betedu.domain.models.BetRecord;
+import br.com.betedu.domain.models.SpinResult;
 import br.com.betedu.domain.enums.GameType;
 
 /**
@@ -14,7 +14,7 @@ public interface GameStrategy {
     /**
      * Executa a lógica do jogo baseado na aposta.
      */
-    GameResult play(Bet bet);
+    SpinResult play(BetRecord bet);
 
     /**
      * Verifica se esta estratégia suporta o tipo de jogo atual.

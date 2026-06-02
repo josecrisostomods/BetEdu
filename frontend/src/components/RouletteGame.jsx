@@ -22,13 +22,12 @@ const RouletteGame = () => {
 
   return (
     <div className="container-fluid text-white">
-      <div className="glass-panel p-5 mb-4 d-flex flex-column align-items-center">
+      <div className="glass-panel p-3 p-md-5 mb-4 d-flex flex-column align-items-center">
         
         {/* Roleta Visual Animada */}
         <div className="wheel-container mb-5 shadow-lg">
           <motion.div 
-            className="w-100 h-100 rounded-circle d-flex align-items-center justify-content-center"
-            style={{ background: 'radial-gradient(circle, #2a2a2a 30%, transparent 70%)' }}
+            className="w-100 h-100 rounded-circle d-flex align-items-center justify-content-center roulette-wheel"
             animate={{ rotate: isSpinning ? 1440 : 0 }}
             transition={{ duration: 2.5, ease: "easeOut" }}
           >
@@ -37,8 +36,7 @@ const RouletteGame = () => {
               <motion.div 
                 initial={{ scale: 0 }} 
                 animate={{ scale: 1 }} 
-                className={`fs-1 fw-bold rounded-circle d-flex align-items-center justify-content-center text-white border border-3 border-white`}
-                style={{ width: '60px', height: '60px', backgroundColor: resultColor === 'RED' ? '#dc3545' : resultColor === 'BLACK' ? '#1a1a1a' : '#198754' }}
+                className={`fs-1 fw-bold rounded-circle d-flex align-items-center justify-content-center text-white border border-3 border-white roulette-result ${resultColor}`}
               >
                 {resultNumber}
               </motion.div>
@@ -79,9 +77,10 @@ const RouletteGame = () => {
               <span className="input-group-text bg-dark text-white border-secondary">R$</span>
               <input 
                 type="number" 
-                className="form-control bg-dark text-white border-secondary fw-bold" 
+                className="form-control form-control-dark fw-bold fs-5" 
                 value={betAmount} 
-                onChange={e => setBetAmount(Number(e.target.value))} 
+                onChange={e => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))} 
+                placeholder="Ex: 10"
                 disabled={isSpinning}
               />
             </div>
@@ -98,7 +97,7 @@ const RouletteGame = () => {
       <AnimatePresence>
         {showTriggerIntervention && (
           <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="educational-alert alert alert-danger shadow-lg" role="alertdialog" aria-modal="true" style={{ backgroundColor: '#1a1d27', color: 'white', border: '1px solid #ff3232' }}>
+            <div className="educational-alert alert alert-danger shadow-lg educational-alert-roulette" role="alertdialog" aria-modal="true">
               <h4 className="text-neon-red fw-bold">💡 Alerta Psicológico: Falácia do Jogador</h4>
               <p>
                 Você errou a cor várias vezes seguidas. Talvez pense: <em>"Agora a outra cor TEM que sair, já demorou muito!"</em>. 

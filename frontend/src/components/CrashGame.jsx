@@ -40,15 +40,19 @@ const CrashGame = () => {
 
       <div className="controls mt-4">
         <label htmlFor="betAmountInput" className="visually-hidden">Valor da Aposta</label>
-        <input
-          id="betAmountInput"
-          type="number"
-          value={betAmount}
-          onChange={e => setBetAmount(Number(e.target.value))}
-          disabled={isPlaying}
-          className="form-control mb-2"
-          aria-label="Valor da Aposta"
-        />
+        <div className="input-group mb-3">
+          <span className="input-group-text bg-dark text-white border-secondary">R$</span>
+          <input
+            id="betAmountInput"
+            type="number"
+            value={betAmount}
+            onChange={e => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))}
+            disabled={isPlaying}
+            className="form-control form-control-dark fs-5 py-2 text-center"
+            placeholder="Ex: 10"
+            aria-label="Valor da Aposta"
+          />
+        </div>
         {!isPlaying ? (
           <button className="btn btn-primary w-100 py-2 fw-bold" onClick={startGame} aria-label="Iniciar Jogo">
             Apostar

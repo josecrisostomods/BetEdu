@@ -37,16 +37,11 @@ const SportsGame = () => {
                       key={opt.id}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className={`flex-grow-1 p-3 text-center rounded cursor-pointer transition-all ${
+                      className={`flex-grow-1 p-3 text-center rounded transition-all sports-market-option ${
                         betSlip?.selection === opt.label
-                          ? 'bg-neon-green text-dark fw-bold shadow-lg'
+                          ? 'bg-neon-green text-dark fw-bold shadow-lg selected'
                           : 'border border-secondary'
                       }`}
-                      style={{
-                        cursor: 'pointer',
-                        minWidth: '100px',
-                        backgroundColor: betSlip?.selection === opt.label ? undefined : 'rgba(255,255,255,0.06)',
-                      }}
                       onClick={() => !isProcessing && addToBetSlip(marketKey, opt)}
                     >
                       {/* FIX #1: text-white explícito garante contraste no estado não-selecionado */}
@@ -78,7 +73,7 @@ const SportsGame = () => {
 
         {/* Bet Slip (Boletim) Sidebar */}
         <div className="col-12 col-lg-4">
-          <div className="glass-panel p-3 sticky-top" style={{ top: '90px' }}>
+          <div className="glass-panel p-3 sticky-top sports-bet-slip">
             <h4 className="border-bottom border-secondary pb-2 mb-3 fw-bold">Boletim de Apostas</h4>
             
             {!betSlip ? (
@@ -100,9 +95,10 @@ const SportsGame = () => {
                     <span className="input-group-text bg-dark text-white border-secondary">R$</span>
                     <input 
                       type="number" 
-                      className="form-control bg-dark text-white border-secondary fw-bold" 
-                      value={betAmount || ''} 
-                      onChange={e => setBetAmount(e.target.value ? Number(e.target.value) : 0)}
+                      className="form-control form-control-dark fw-bold fs-5" 
+                      value={betAmount === 0 ? '' : betAmount} 
+                      onChange={e => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                      placeholder="Ex: 10"
                       disabled={isProcessing}
                     />
                   </div>

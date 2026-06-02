@@ -63,3 +63,119 @@
   justify-content: center;
   z-index: 1050;
 }
+
+.god-mode-overlay {
+  background: rgba(0,0,0,0.8);
+}
+
+.dashboard-chart-container {
+  width: 100%;
+  height: 300px;
+}
+.educational-alert-dashboard {
+  background: rgba(255,50,50,0.1);
+  color: #ff7070;
+}
+
+.sports-market-option {
+  cursor: pointer;
+  min-width: 100px;
+  background-color: rgba(255,255,255,0.06);
+}
+.sports-market-option.selected {
+  background-color: transparent;
+}
+.sports-bet-slip {
+  top: 90px;
+}
+
+.slot-reel {
+  width: 100px;
+  height: 120px;
+  font-size: 4rem;
+  overflow: hidden;
+}
+
+.roulette-wheel {
+  background: radial-gradient(circle, #2a2a2a 30%, transparent 70%);
+}
+.roulette-result {
+  width: 60px;
+  height: 60px;
+}
+.roulette-result.RED { background-color: #dc3545; }
+.roulette-result.BLACK { background-color: #1a1a1a; }
+.roulette-result.GREEN { background-color: #198754; }
+
+.educational-alert-roulette {
+  background-color: #1a1d27;
+  color: white;
+  border: 1px solid #ff3232;
+}
+
+.blackjack-card {
+  width: 60px;
+  height: 90px;
+  font-size: 1.5rem;
+}
+
+/* Responsividade Mobile para os Jogos */
+@media (max-width: 576px) {
+  .slot-reel {
+    width: 75px;
+    height: 95px;
+    font-size: 2.5rem;
+  }
+  
+  .blackjack-card {
+    width: 45px;
+    height: 65px;
+    font-size: 1.1rem;
+  }
+
+  .roulette-grid {
+    min-width: 480px;
+    grid-template-columns: 45px repeat(12, 1fr);
+    grid-template-rows: repeat(3, 40px);
+  }
+  
+  .grid-cell {
+    font-size: 1rem;
+  }
+  
+  .wheel-container {
+    width: 200px;
+    height: 200px;
+    border-width: 10px;
+  }
+  
+  .roulette-result {
+    width: 50px;
+    height: 50px;
+    font-size: 1.25rem !important;
+  }
+
+  .sports-market-option {
+    min-width: 80px;
+    padding: 10px !important;
+  }
+}
+
+/* Melhorias extras de responsividade na Roleta e Slots */
+@media (max-width: 576px) {
+  .slot-reel {
+    width: 65px !important;
+    height: 80px !important;
+    font-size: 2rem !important;
+  }
+  
+  .game-screen {
+    padding: 1.5rem !important;
+  }
+  
+  .roulette-grid-wrapper {
+    /* Mostra de forma sutil que dá pra arrastar para os lados no mobile */
+    box-shadow: inset -10px 0 10px -10px rgba(255,255,255,0.3);
+    padding-bottom: 15px;
+  }
+}
