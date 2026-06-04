@@ -13,6 +13,7 @@ const RouletteGame = () => {
     selectedColor,
     setSelectedColor,
     showTriggerIntervention,
+    showIllusionControlIntervention,
     spin,
     closeIntervention
   } = useRouletteLogic();
@@ -104,6 +105,19 @@ const RouletteGame = () => {
                 Isso é a <strong>Falácia do Jogador</strong>. A roleta não tem memória. A chance da bolinha cair no vermelho ou no preto continua sendo exatamente a mesma a cada giro (aprox. 48.6%), independente do que aconteceu antes. E lembre-se: o zero verde (que você viu no tapete aliás) é a Vantagem Matemática (House Edge) invisível que quebra sua probabilidade de longo prazo.
               </p>
               <button className="btn bg-neon-red text-white fw-bold w-100 mt-3" onClick={closeIntervention}>Compreendi o Viés</button>
+            </div>
+          </motion.div>
+        )}
+
+        {showIllusionControlIntervention && (
+          <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="educational-alert alert alert-warning shadow-lg" role="alertdialog" aria-modal="true">
+              <h4 className="text-warning fw-bold">🎯 Alerta Psicológico: Ilusão de Controle</h4>
+              <p>
+                Você mudou sua aposta e cor várias vezes antes de girar a roleta. 
+                Isso é a <strong>Ilusão de Controle</strong>: a crença de que você pode influenciar ou prever um resultado que é puramente aleatório e determinado por software (RNG). Trocar de cor de última hora não altera a probabilidade real de ganhar.
+              </p>
+              <button className="btn btn-warning text-dark fw-bold w-100 mt-3" onClick={closeIntervention}>Compreendi o Viés</button>
             </div>
           </motion.div>
         )}

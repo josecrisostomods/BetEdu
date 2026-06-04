@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { motion } from 'framer-motion';
-import { Gamepad2, Coins, LayoutDashboard, Settings, Rocket, CircleDashed, Goal, Activity, Trophy } from 'lucide-react';
+import {
+  Gamepad2, Coins, LayoutDashboard, Rocket, CircleDashed,
+  Goal, Activity, Trophy, User, LogOut, Shield, Settings
+} from 'lucide-react';
 import { Toaster, toast } from 'react-hot-toast';
 
+import useAuthStore from './store/useAuthStore';
 import useWalletStore from './store/useWalletStore';
+import { PrivateRoute, AdminRoute } from './components/PrivateRoute';
+
 import UserDashboard from './components/UserDashboard';
 import CrashGame from './components/CrashGame';
 import RouletteGame from './components/RouletteGame';
@@ -13,8 +19,18 @@ import SlotsGame from './components/SlotsGame';
 import SportsGame from './components/SportsGame';
 import BlackjackGame from './components/BlackjackGame';
 
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import AdminLoginPage from './pages/AdminLoginPage';
+import AdminDashboard from './pages/AdminDashboard';
+import ProfilePage from './pages/ProfilePage';
+
+import { useGlobalBiases } from './hooks/useGlobalBiases';
+
+// ─── Sidebar ───
 const Sidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
+  const isAdmin = useAuthStore(s => s.isAdmin);
 
   const links = [
     { path: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -23,23 +39,29 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { path: '/slots', label: 'Slots', icon: Goal },
     { path: '/sports', label: 'Esportes', icon: Activity },
     { path: '/blackjack', label: 'Blackjack', icon: Trophy },
+    { path: '/profile', label: 'Meu Perfil', icon: User },
   ];
+
+  if (isAdmin) {
+    links.push({ path: '/admin', label: 'Painel Admin', icon: Shield });
+  }
 
   return (
     <>
       {isOpen && (
-        <div className="sidebar-overlay d-md-none" onClick={() => setIsOpen(false)}></div>
+        <div className="sidebar-overlay d-md-none" onClick={() => setIsOpen(false)} />
       )}
       <div className={`sidebar shadow-lg ${isOpen ? 'open' : ''}`}>
-        <div className="p-4 d-flex align-items-center gap-2 mb-4">
+        <div className="p-4 d-flex align-items-center gap-2 mb-2">
           <Gamepad2 size={32} className="text-neon-green" />
           <h3 className="m-0 fw-bold text-white">BetEdu</h3>
         </div>
+        <div className="sidebar-section-label">JOGOS</div>
         <div className="flex-grow-1 overflow-auto">
           {links.map((link) => (
-            <Link 
+            <Link
               key={link.path}
-              to={link.path} 
+              to={link.path}
               className={`sidebar-link ${location.pathname === link.path ? 'active' : ''}`}
               onClick={() => setIsOpen(false)}
             >
@@ -53,85 +75,68 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
   );
 };
 
+// ─── Header Bar ───
 const HeaderBar = ({ toggleSidebar }) => {
-  const { balance, lastChange, setExactBalance } = useWalletStore();
-
+  const { balance, lastChange } = useWalletStore();
+  const { profile, logout, isAdmin } = useAuthStore();
+  const navigate = useNavigate();
   const [pulseClass, setPulseClass] = useState('');
-  const [showGodMode, setShowGodMode] = useState(false);
-  const [newBalanceInput, setNewBalanceInput] = useState(balance);
 
-  // Sincroniza o input do God Mode sempre que o saldo real mudar
-  useEffect(() => {
-    setNewBalanceInput(balance);
-  }, [balance]);
-
-  // Efeito Pulse quando o saldo muda
   useEffect(() => {
     if (lastChange === 0) return;
     setPulseClass(lastChange > 0 ? 'pulse-win' : 'pulse-loss');
-    
-    // Toast Notification Global
+
     if (lastChange > 0) {
-      toast.success(`Ganhou R$ ${lastChange.toFixed(2)}`, { style: { background: '#1a1d27', color: '#00ff64', border: '1px solid #00ff64' }});
+      toast.success(`Ganhou R$ ${lastChange.toFixed(2)}`, {
+        style: { background: '#1a1d27', color: '#00ff64', border: '1px solid #00ff64' },
+      });
     } else {
-      toast.error(`Apostou R$ ${Math.abs(lastChange).toFixed(2)}`, { style: { background: '#1a1d27', color: '#ff3232', border: '1px solid #ff3232' }});
+      toast.error(`Apostou R$ ${Math.abs(lastChange).toFixed(2)}`, {
+        style: { background: '#1a1d27', color: '#ff3232', border: '1px solid #ff3232' },
+      });
     }
 
     const timer = setTimeout(() => setPulseClass(''), 1000);
     return () => clearTimeout(timer);
   }, [balance, lastChange]);
 
-  const handleGodModeSave = () => {
-    setExactBalance(Number(newBalanceInput));
-    setShowGodMode(false);
-    toast('Caixa Injetado (God Mode)', { icon: '⚙️', style: { background: '#1a1d27', color: '#ffcc00' } });
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
   };
 
   return (
-    <>
-      <div className="topbar shadow-sm">
-        <button className="mobile-menu-btn" onClick={toggleSidebar} aria-label="Abrir Menu">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-        </button>
-        <div className={`wallet-badge ${pulseClass} ms-auto`}>
-          <Coins className="text-warning" size={24} />
-          <span className="fw-bold fs-5 font-monospace" translate="no">R$ {balance.toFixed(2)}</span>
-          <button className="god-mode-btn ms-2" onClick={() => setShowGodMode(true)} title="Modo Educacional (Editar Saldo)">
-            <Settings size={18} />
+    <div className="topbar shadow-sm">
+      <button className="mobile-menu-btn" onClick={toggleSidebar} aria-label="Abrir Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <div className="d-flex align-items-center gap-3 ms-auto">
+        <div className={`wallet-badge ${pulseClass}`}>
+          <Coins className="text-warning" size={22} />
+          <span className="fw-bold fs-6 font-monospace" translate="no">R$ {balance.toFixed(2)}</span>
+        </div>
+
+        <div className="d-flex align-items-center gap-2">
+          <Link to="/profile" className="user-badge" title="Meu Perfil">
+            <User size={18} />
+            <span className="d-none d-md-inline">{profile?.username || 'Usuário'}</span>
+            {isAdmin && <span className="admin-tag">ADMIN</span>}
+          </Link>
+          <button className="logout-btn" onClick={handleLogout} title="Sair">
+            <LogOut size={18} />
           </button>
         </div>
       </div>
-
-      {/* God Mode Modal */}
-      {showGodMode && (
-        <div className="modal show d-block god-mode-overlay">
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">⚙️ Editar Banca (God Mode)</h5>
-                <button type="button" className="btn-close btn-close-white" onClick={() => setShowGodMode(false)}></button>
-              </div>
-              <div className="modal-body">
-                <p className="text-muted small mb-3">Defina um novo saldo manualmente para fins educacionais. Isso criará um log de injeção sem afetar os gráficos de P&L operacionais.</p>
-                <input 
-                  type="number" 
-                  className="form-control bg-dark text-white border-secondary" 
-                  value={newBalanceInput} 
-                  onChange={e => setNewBalanceInput(e.target.value)}
-                />
-              </div>
-              <div className="modal-footer">
-                <button className="btn btn-secondary" onClick={() => setShowGodMode(false)}>Cancelar</button>
-                <button className="btn bg-neon-green fw-bold text-dark" onClick={handleGodModeSave}>Injetar Fundos</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+    </div>
   );
 };
 
+// ─── Page Transition ───
 const PageTransition = ({ children }) => (
   <motion.div
     initial={{ opacity: 0, y: 10 }}
@@ -144,27 +149,89 @@ const PageTransition = ({ children }) => (
   </motion.div>
 );
 
-function App() {
+// ─── App Layout (autenticado) ───
+const AppLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { globalIntervention, closeIntervention } = useGlobalBiases();
+
+  return (
+    <div className="d-flex text-white">
+      <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
+      <div className="main-content flex-grow-1">
+        <HeaderBar toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
+        <div className="container-fluid p-4">
+          <Routes>
+            <Route path="/" element={<PageTransition><UserDashboard /></PageTransition>} />
+            <Route path="/crash" element={<PageTransition><CrashGame /></PageTransition>} />
+            <Route path="/roulette" element={<PageTransition><RouletteGame /></PageTransition>} />
+            <Route path="/slots" element={<PageTransition><SlotsGame /></PageTransition>} />
+            <Route path="/sports" element={<PageTransition><SportsGame /></PageTransition>} />
+            <Route path="/blackjack" element={<PageTransition><BlackjackGame /></PageTransition>} />
+            <Route path="/profile" element={<PageTransition><ProfilePage /></PageTransition>} />
+            <Route path="/admin" element={<AdminRoute><PageTransition><AdminDashboard /></PageTransition></AdminRoute>} />
+          </Routes>
+        </div>
+      </div>
+
+      {/* Global Biases Modal */}
+      {globalIntervention && (
+        <div className="modal-overlay" style={{ zIndex: 9999 }}>
+          <div className="educational-alert alert alert-warning shadow-lg">
+            <h4>{globalIntervention.title}</h4>
+            <p className="mb-3">{globalIntervention.description}</p>
+            <button className="btn btn-warning w-100 fw-bold text-dark" onClick={closeIntervention}>
+              Entendi a lição
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─── App Root ───
+function App() {
+  const { initialize, isLoggedIn, loading } = useAuthStore();
+  const loadUserData = useWalletStore(s => s.loadUserData);
+  const currentUser = useAuthStore(s => s.currentUser);
+
+  useEffect(() => {
+    initialize();
+  }, [initialize]);
+
+  // Carrega dados do usuário quando loga
+  useEffect(() => {
+    if (isLoggedIn && currentUser?.id) {
+      loadUserData(currentUser.id);
+    }
+  }, [isLoggedIn, currentUser?.id, loadUserData]);
+
+  if (loading) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', background: '#0a0c10' }}>
+        <div className="text-center">
+          <Gamepad2 size={48} className="text-neon-green mb-3" />
+          <div className="auth-spinner mx-auto" style={{ width: 32, height: 32 }} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Router>
-      <div className="d-flex text-white">
-        <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
-        <div className="main-content flex-grow-1">
-          <HeaderBar toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
-          <div className="container-fluid p-4">
-            <Routes>
-              <Route path="/" element={<PageTransition><UserDashboard /></PageTransition>} />
-              <Route path="/crash" element={<PageTransition><CrashGame /></PageTransition>} />
-              <Route path="/roulette" element={<PageTransition><RouletteGame /></PageTransition>} />
-              <Route path="/slots" element={<PageTransition><SlotsGame /></PageTransition>} />
-              <Route path="/sports" element={<PageTransition><SportsGame /></PageTransition>} />
-              <Route path="/blackjack" element={<PageTransition><BlackjackGame /></PageTransition>} />
-            </Routes>
-          </div>
-        </div>
-      </div>
+      <Routes>
+        {/* Rotas públicas */}
+        <Route path="/login" element={isLoggedIn ? <LoginPage /> : <LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/admin-login" element={<AdminLoginPage />} />
+
+        {/* Rotas protegidas */}
+        <Route path="/*" element={
+          <PrivateRoute>
+            <AppLayout />
+          </PrivateRoute>
+        } />
+      </Routes>
       <Toaster position="bottom-right" />
     </Router>
   );

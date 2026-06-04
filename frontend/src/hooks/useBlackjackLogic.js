@@ -1,5 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import useWalletStore from '../store/useWalletStore';
+import useAuthStore from '../store/useAuthStore';
+import useTriggerStore from '../store/useTriggerStore';
 import { createShuffledDeck } from '../utils/rng';
 
 export const useBlackjackLogic = () => {
@@ -8,19 +10,22 @@ export const useBlackjackLogic = () => {
   const [dealerHand, setDealerHand] = useState([]);
   const [betAmount, setBetAmount] = useState(10);
   const [gameMessage, setGameMessage] = useState('');
+  
   const [lastBet, setLastBet] = useState(10);
   const [lastResult, setLastResult] = useState(null);
+  const [consecutiveWins, setConsecutiveWins] = useState(0);
+  
   const [showTriggerIntervention, setShowTriggerIntervention] = useState(false);
+  const [showHotHandIntervention, setShowHotHandIntervention] = useState(false);
 
   const { recordBet, recordWin } = useWalletStore();
+  const { profile } = useAuthStore();
+  const recordTrigger = useTriggerStore(s => s.recordTrigger);
 
-  // MELHORIA: Deck de 52 cartas embaralhado com Fisher-Yates
-  // O sapatinho é recriado quando estiver com < 15 cartas (simula re-embaralhamento real)
   const deckRef = useRef(createShuffledDeck());
   const deckIndexRef = useRef(0);
 
   const drawCard = useCallback(() => {
-    // Reembaralha quando o deck estiver quase acabando
     if (deckIndexRef.current >= deckRef.current.length - 15) {
       deckRef.current = createShuffledDeck();
       deckIndexRef.current = 0;
@@ -41,6 +46,18 @@ export const useBlackjackLogic = () => {
     // Gatilho Martingale: detecta se usuário dobrou após perda
     if (lastResult === 'LOSS' && betAmount >= lastBet * 2) {
       setShowTriggerIntervention(true);
+      if (profile?.id) {
+        recordTrigger('MARTINGALE', 'BLACKJACK', 'Dobrou a aposta após uma perda', profile.id);
+      }
+      return;
+    }
+
+    // Gatilho Hot Hand Fallacy: 2+ vitórias seguidas + aumento de aposta
+    if (consecutiveWins >= 2 && betAmount > lastBet) {
+      setShowHotHandIntervention(true);
+      if (profile?.id) {
+        recordTrigger('HOT_HAND', 'BLACKJACK', 'Aumentou a aposta após múltiplas vitórias seguidas', profile.id);
+      }
       return;
     }
 
@@ -49,8 +66,8 @@ export const useBlackjackLogic = () => {
     setIsPlaying(true);
     setGameMessage('');
     setShowTriggerIntervention(false);
+    setShowHotHandIntervention(false);
 
-    // MELHORIA: cartas saem do deck real (Fisher-Yates), sem repetição dentro do sapatinho
     const pHand = [drawCard(), drawCard()];
     const dHand = [drawCard(), drawCard()];
     setPlayerHand(pHand);
@@ -61,8 +78,9 @@ export const useBlackjackLogic = () => {
       setGameMessage('Blackjack Natural! Você ganhou! (Paga 3:2)');
       recordWin(betAmount * 2.5, 'BLACKJACK');
       setLastResult('WIN');
+      setConsecutiveWins(w => w + 1);
     }
-  }, [betAmount, lastBet, lastResult, drawCard, calculateScore, recordBet, recordWin]);
+  }, [betAmount, lastBet, lastResult, consecutiveWins, drawCard, calculateScore, recordBet, recordWin, profile, recordTrigger]);
 
   const hit = useCallback(() => {
     const newHand = [...playerHand, drawCard()];
@@ -71,13 +89,13 @@ export const useBlackjackLogic = () => {
       setIsPlaying(false);
       setGameMessage('Você estourou (Bust)! Dealer vence.');
       setLastResult('LOSS');
+      setConsecutiveWins(0);
     }
   }, [playerHand, drawCard, calculateScore]);
 
   const stand = useCallback(() => {
     setIsPlaying(false);
     let dHand = [...dealerHand];
-    // Dealer segue a regra padrão de cassino: HIT em soft 17
     while (calculateScore(dHand) < 17) { dHand.push(drawCard()); }
     setDealerHand(dHand);
 
@@ -88,24 +106,28 @@ export const useBlackjackLogic = () => {
       setGameMessage('Você Venceu! (Paga 1:1)');
       recordWin(betAmount * 2, 'BLACKJACK');
       setLastResult('WIN');
+      setConsecutiveWins(w => w + 1);
     } else if (pScore === dScore) {
       setGameMessage('Empate (Push)! Aposta devolvida.');
       recordWin(betAmount, 'BLACKJACK');
       setLastResult('DRAW');
+      setConsecutiveWins(0); // Reinicia a sequência de vitórias
     } else {
       setGameMessage('Dealer Venceu.');
       setLastResult('LOSS');
+      setConsecutiveWins(0);
     }
   }, [playerHand, dealerHand, betAmount, drawCard, calculateScore, recordWin]);
 
   const closeIntervention = useCallback(() => {
     setShowTriggerIntervention(false);
-    setLastResult(null);
+    setShowHotHandIntervention(false);
+    setLastResult(null); // Evita loop no botão de jogar
   }, []);
 
   return {
     isPlaying, playerHand, dealerHand, betAmount, setBetAmount,
-    gameMessage, showTriggerIntervention, calculateScore,
+    gameMessage, showTriggerIntervention, showHotHandIntervention, calculateScore,
     startGame, hit, stand, closeIntervention,
   };
 };

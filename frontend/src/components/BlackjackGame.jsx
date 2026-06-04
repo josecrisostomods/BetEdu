@@ -11,6 +11,7 @@ const BlackjackGame = () => {
     setBetAmount,
     gameMessage,
     showTriggerIntervention,
+    showHotHandIntervention,
     calculateScore,
     startGame,
     hit,
@@ -102,7 +103,19 @@ const BlackjackGame = () => {
               <p>
                 Notei que você <strong>dobrou (ou aumentou) a aposta</strong> logo após uma derrota. O instinto humano odeia perder e tenta recuperar o prejuízo imediatamente. A "Estratégia de Martingale" (dobrar a aposta) parece infalível na teoria, mas na prática leva rapidamente à <strong>falência da banca</strong> devido aos limites de mesa e ao crescimento exponencial. Em apenas 6 derrotas seguidas começando com R$10, você precisaria apostar R$640 para recuperar míseros R$10.
               </p>
-              <button className="btn btn-danger mt-2 fw-bold" onClick={closeIntervention}>Entendi o Risco</button>
+              <button className="btn btn-danger mt-2 fw-bold w-100" onClick={closeIntervention}>Entendi o Risco</button>
+            </div>
+          </motion.div>
+        )}
+
+        {showHotHandIntervention && (
+          <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="educational-alert alert alert-warning shadow-lg" role="alertdialog" aria-modal="true">
+              <h4 className="text-warning fw-bold">🔥 Alerta Psicológico: Falácia da Mão Quente</h4>
+              <p>
+                Você ganhou as últimas rodadas e decidiu aumentar sua aposta. Isso é conhecido como a <strong>Falácia da Mão Quente</strong>: a crença de que uma maré de sorte vai continuar. Lembre-se, cada rodada é um evento estatisticamente independente. Suas chances de ganhar a próxima rodada não aumentaram só porque você ganhou as anteriores.
+              </p>
+              <button className="btn btn-warning mt-2 fw-bold text-dark w-100" onClick={closeIntervention}>Compreendi o Viés</button>
             </div>
           </motion.div>
         )}
