@@ -1,7 +1,7 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
-import useWalletStore from '../store/useWalletStore';
+import useWalletStore from '../../store/useWalletStore';
 
 const GAME_LABELS = {
   CRASH:     '🚀 Crash (Foguetinho)',

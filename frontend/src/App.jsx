@@ -10,14 +10,14 @@ import { Toaster, toast } from 'react-hot-toast';
 
 import useAuthStore from './store/useAuthStore';
 import useWalletStore from './store/useWalletStore';
-import { PrivateRoute, AdminRoute } from './components/PrivateRoute';
+import { PrivateRoute, AdminRoute } from './components/common/PrivateRoute';
 
-import UserDashboard from './components/UserDashboard';
-import CrashGame from './components/CrashGame';
-import RouletteGame from './components/RouletteGame';
-import SlotsGame from './components/SlotsGame';
-import SportsGame from './components/SportsGame';
-import BlackjackGame from './components/BlackjackGame';
+import UserDashboard from './components/layout/UserDashboard';
+import CrashGame from './components/games/CrashGame';
+import RouletteGame from './components/games/RouletteGame';
+import SlotsGame from './components/games/SlotsGame';
+import SportsGame from './components/games/SportsGame';
+import BlackjackGame from './components/games/BlackjackGame';
 
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -176,10 +176,10 @@ const AppLayout = () => {
       {/* Global Biases Modal */}
       {globalIntervention && (
         <div className="modal-overlay" style={{ zIndex: 9999 }}>
-          <div className="educational-alert alert alert-warning shadow-lg">
-            <h4>{globalIntervention.title}</h4>
-            <p className="mb-3">{globalIntervention.description}</p>
-            <button className="btn btn-warning w-100 fw-bold text-dark" onClick={closeIntervention}>
+          <div className="edu-alert">
+            <div className="edu-alert-title warning">{globalIntervention.title}</div>
+            <div className="edu-alert-body">{globalIntervention.description}</div>
+            <button className="edu-alert-btn warning" onClick={closeIntervention}>
               Entendi a lição
             </button>
           </div>
@@ -238,4 +238,3 @@ function App() {
 }
 
 export default App;
-// force redeploy
