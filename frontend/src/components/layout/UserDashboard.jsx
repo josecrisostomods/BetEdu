@@ -2,11 +2,13 @@ import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
 import useWalletStore from '../../store/useWalletStore';
+import BiasEducationPanel from '../BiasEducationPanel';
 
 const GAME_LABELS = {
   CRASH:     '🚀 Crash (Foguetinho)',
   ROULETTE:  '🎰 Roleta Européia',
   SLOTS:     '🍒 Caça-Níqueis',
+  TIGER_FORTUNE: '🐯 Tiger Fortune',
   SPORTS:    '⚽ Apostas Esportivas',
   BLACKJACK: '🃏 Blackjack',
 };
@@ -88,6 +90,10 @@ const UserDashboard = () => {
             <strong>💡 Análise Matemática:</strong> Com {totalPlays} jogadas, você já apostou {formatBRL(totalWagered)} e perdeu {formatBRL(Math.abs(globalPnl))} de forma líquida. Isso não é azar — é a matemática da margem da casa (House Edge) operando exatamente como projetado.
           </motion.div>
         )}
+      </div>
+
+      <div className="glass-panel p-4 mb-4">
+        <BiasEducationPanel compact />
       </div>
 
       {/* Estatísticas INDIVIDUAIS por Jogo (Fix #3) */}

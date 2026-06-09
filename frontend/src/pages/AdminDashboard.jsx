@@ -10,22 +10,13 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import useWalletStore from '../store/useWalletStore';
-
-const TRIGGER_LABELS = {
-  FOMO: '😱 FOMO (Medo de Ficar de Fora)',
-  GAMBLERS_FALLACY: '🎲 Falácia do Jogador',
-  NEAR_MISS: '🎰 Quase-Ganho (Near-Miss)',
-  MARTINGALE: '📈 Martingale (Dobrar Aposta)',
-  SUNK_COST: '💸 Custo Irrecuperável',
-  ILLUSION_OF_CONTROL: '🎯 Ilusão de Controle',
-  HOT_HAND: '🔥 Falácia da Mão Quente',
-  LOSS_CHASING: '⏩ Perseguição de Prejuízo',
-};
+import { getTriggerLabel } from '../components/biasEducation';
 
 const GAME_LABELS = {
   CRASH: '🚀 Crash',
   ROULETTE: '🎰 Roleta',
   SLOTS: '🍒 Slots',
+  TIGER_FORTUNE: '🐯 Tiger Fortune',
   SPORTS: '⚽ Esportes',
   BLACKJACK: '🃏 Blackjack',
 };
@@ -101,7 +92,7 @@ const AdminDashboard = () => {
     triggerCountMap[t.trigger_type] = (triggerCountMap[t.trigger_type] || 0) + 1;
   });
   const triggerBarData = Object.entries(triggerCountMap)
-    .map(([type, count]) => ({ trigger: TRIGGER_LABELS[type] || type, ativacoes: count }))
+    .map(([type, count]) => ({ trigger: getTriggerLabel(type), ativacoes: count }))
     .sort((a, b) => b.ativacoes - a.ativacoes);
 
   // ─── Dados por usuário ───
@@ -314,7 +305,7 @@ const AdminDashboard = () => {
                                 ) : (
                                   userTriggers.slice(0, 10).map((t, i) => (
                                     <div key={i} className="small mb-1">
-                                      <span style={{ color: '#a855f7' }}>{TRIGGER_LABELS[t.trigger_type] || t.trigger_type}</span>
+                                      <span style={{ color: '#a855f7' }}>{getTriggerLabel(t.trigger_type)}</span>
                                       <span className="text-muted ms-2">({GAME_LABELS[t.game_type] || t.game_type})</span>
                                     </div>
                                   ))

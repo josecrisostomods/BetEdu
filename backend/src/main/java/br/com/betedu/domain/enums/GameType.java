@@ -7,6 +7,7 @@ package br.com.betedu.domain.enums;
 public enum GameType {
     ROULETTE,
     SLOTS,
+    TIGER_FORTUNE,
     CRASH,
     SPORTS,
     BLACKJACK

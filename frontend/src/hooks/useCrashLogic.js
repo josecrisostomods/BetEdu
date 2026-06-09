@@ -1,5 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import useWalletStore from '../store/useWalletStore';
+import useAuthStore from '../store/useAuthStore';
+import useTriggerStore from '../store/useTriggerStore';
 import { crashPoint, probability } from '../utils/rng';
 
 export const useCrashLogic = () => {
@@ -15,6 +17,8 @@ export const useCrashLogic = () => {
   ]);
 
   const { recordBet, recordWin } = useWalletStore();
+  const { profile } = useAuthStore();
+  const recordTrigger = useTriggerStore(s => s.recordTrigger);
 
   const intervalRef   = useRef(null);
   const multiplierRef = useRef(1.0);
@@ -47,11 +51,8 @@ export const useCrashLogic = () => {
   const startGame = useCallback(() => {
     if (playingRef.current) return;
 
-    // MELHORIA: Usa distribuição exponencial com house edge de 15% (RTP de 85%).
-    // 15% é o LIMITE MÁXIMO de vantagem da casa permitido pela lei brasileira 
-    // (Portaria SPA/MF nº 1.207/2024) para jogos online.
-    // Reduzido para 4% para que visualmente o foguete decole mais vezes durante os testes.
-    const target = crashPoint(0.04, 25.0);
+    // Padrao de mercado para jogos crash populares: RTP perto de 97%.
+    const target = crashPoint(0.03, 25.0);
 
     recordBet(betAmount, 'CRASH');
 
@@ -90,6 +91,9 @@ export const useCrashLogic = () => {
         setFakePlayers(currentFakePlayers => {
           if (targetRef.current > 1.2 && currentFakePlayers.some(p => p.cashedOut)) {
             setShowTriggerIntervention(true);
+            if (profile?.id) {
+              recordTrigger('FOMO', 'CRASH', 'Viu jogadores ficticios sacando antes do crash e recebeu alerta de prova social', profile.id);
+            }
           }
           return currentFakePlayers;
         });
@@ -97,7 +101,7 @@ export const useCrashLogic = () => {
         setMultiplier(next);
       }
     }, 100);
-  }, [betAmount, recordBet, clearGameInterval, simulateFakePlayerCashout]);
+  }, [betAmount, recordBet, clearGameInterval, simulateFakePlayerCashout, profile, recordTrigger]);
 
   const cashOut = useCallback(() => {
     if (!playingRef.current) return;

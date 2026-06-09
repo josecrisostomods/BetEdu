@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import { motion } from 'framer-motion';
 import {
   Gamepad2, Coins, LayoutDashboard, Rocket, CircleDashed,
-  Goal, Activity, Trophy, User, LogOut, Shield, Settings
+  Goal, Activity, Trophy, User, LogOut, Shield
 } from 'lucide-react';
 import { Toaster, toast } from 'react-hot-toast';
 
@@ -16,6 +15,7 @@ import UserDashboard from './components/layout/UserDashboard';
 import CrashGame from './components/games/CrashGame';
 import RouletteGame from './components/games/RouletteGame';
 import SlotsGame from './components/games/SlotsGame';
+import TigerFortuneGame from './components/games/TigerFortuneGame';
 import SportsGame from './components/games/SportsGame';
 import BlackjackGame from './components/games/BlackjackGame';
 
@@ -37,6 +37,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { path: '/crash', label: 'Crash (Foguetinho)', icon: Rocket },
     { path: '/roulette', label: 'Roleta', icon: CircleDashed },
     { path: '/slots', label: 'Slots', icon: Goal },
+    { path: '/tiger-fortune', label: 'Tiger Fortune', icon: Coins },
     { path: '/sports', label: 'Esportes', icon: Activity },
     { path: '/blackjack', label: 'Blackjack', icon: Trophy },
     { path: '/profile', label: 'Meu Perfil', icon: User },
@@ -84,7 +85,9 @@ const HeaderBar = ({ toggleSidebar }) => {
 
   useEffect(() => {
     if (lastChange === 0) return;
-    setPulseClass(lastChange > 0 ? 'pulse-win' : 'pulse-loss');
+    const pulseTimer = setTimeout(() => {
+      setPulseClass(lastChange > 0 ? 'pulse-win' : 'pulse-loss');
+    }, 0);
 
     if (lastChange > 0) {
       toast.success(`Ganhou R$ ${lastChange.toFixed(2)}`, {
@@ -96,8 +99,11 @@ const HeaderBar = ({ toggleSidebar }) => {
       });
     }
 
-    const timer = setTimeout(() => setPulseClass(''), 1000);
-    return () => clearTimeout(timer);
+    const clearTimer = setTimeout(() => setPulseClass(''), 1000);
+    return () => {
+      clearTimeout(pulseTimer);
+      clearTimeout(clearTimer);
+    };
   }, [balance, lastChange]);
 
   const handleLogout = async () => {
@@ -159,12 +165,13 @@ const AppLayout = () => {
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
       <div className="main-content flex-grow-1">
         <HeaderBar toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
-        <div className="container-fluid p-4">
+        <div className="container-fluid app-content">
           <Routes>
             <Route path="/" element={<PageTransition><UserDashboard /></PageTransition>} />
             <Route path="/crash" element={<PageTransition><CrashGame /></PageTransition>} />
             <Route path="/roulette" element={<PageTransition><RouletteGame /></PageTransition>} />
             <Route path="/slots" element={<PageTransition><SlotsGame /></PageTransition>} />
+            <Route path="/tiger-fortune" element={<PageTransition><TigerFortuneGame /></PageTransition>} />
             <Route path="/sports" element={<PageTransition><SportsGame /></PageTransition>} />
             <Route path="/blackjack" element={<PageTransition><BlackjackGame /></PageTransition>} />
             <Route path="/profile" element={<PageTransition><ProfilePage /></PageTransition>} />
@@ -179,6 +186,9 @@ const AppLayout = () => {
           <div className="edu-alert">
             <div className="edu-alert-title warning">{globalIntervention.title}</div>
             <div className="edu-alert-body">{globalIntervention.description}</div>
+            {globalIntervention.counter && (
+              <div className="edu-alert-body small fw-bold">{globalIntervention.counter}</div>
+            )}
             <button className="edu-alert-btn warning" onClick={closeIntervention}>
               Entendi a lição
             </button>

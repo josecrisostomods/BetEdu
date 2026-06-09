@@ -1,16 +1,58 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import useWalletStore from '../store/useWalletStore';
-import { slotsResult } from '../utils/rng';
+import useAuthStore from '../store/useAuthStore';
+import useTriggerStore from '../store/useTriggerStore';
 
 const SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
 
-// Tabela de pagamentos (multiplicadores sobre a aposta)
 const PAYTABLE = {
-  '7️⃣': 50,   // jackpot
+  '7️⃣': 50,
   '💎': 20,
   '🔔': 10,
   '🍒': 5,
   '🍋': 3,
+};
+
+// Expected RTP: 0.001*50 + 0.004*20 + 0.012*10 + 0.055*5 + 0.145*3 = 96%.
+const WIN_DISTRIBUTION = [
+  { symbol: '7️⃣', probability: 0.001 },
+  { symbol: '💎', probability: 0.004 },
+  { symbol: '🔔', probability: 0.012 },
+  { symbol: '🍒', probability: 0.055 },
+  { symbol: '🍋', probability: 0.145 },
+];
+
+const randomSymbol = () => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+
+const createLossReels = () => {
+  let reels = [randomSymbol(), randomSymbol(), randomSymbol()];
+  while (reels[0] === reels[1] && reels[1] === reels[2]) {
+    reels = [randomSymbol(), randomSymbol(), randomSymbol()];
+  }
+  return reels;
+};
+
+const createMarketSlotResult = () => {
+  let cursor = Math.random();
+
+  for (const item of WIN_DISTRIBUTION) {
+    cursor -= item.probability;
+    if (cursor <= 0) {
+      return { reels: [item.symbol, item.symbol, item.symbol], isWin: true, isNearMiss: false };
+    }
+  }
+
+  if (Math.random() < 0.25) {
+    const main = randomSymbol();
+    const reels = [main, main, main];
+    const differentPos = Math.floor(Math.random() * 3);
+    let different = randomSymbol();
+    while (different === main) different = randomSymbol();
+    reels[differentPos] = different;
+    return { reels, isWin: false, isNearMiss: true };
+  }
+
+  return { reels: createLossReels(), isWin: false, isNearMiss: false };
 };
 
 export const useSlotsLogic = () => {
@@ -21,6 +63,8 @@ export const useSlotsLogic = () => {
   const [showTriggerIntervention, setShowTriggerIntervention] = useState(false);
 
   const { recordBet, recordWin } = useWalletStore();
+  const { profile } = useAuthStore();
+  const recordTrigger = useTriggerStore(s => s.recordTrigger);
 
   const spin = useCallback(() => {
     if (betAmount <= 0 || isSpinning) return;
@@ -31,24 +75,23 @@ export const useSlotsLogic = () => {
     setLastWinMultiplier(null);
 
     setTimeout(() => {
-      // MELHORIA: usa slotsResult() do rng.js
-      // Near-Miss rate varia entre 20%-45% a cada spin (imprevisível)
-      // O rolo "diferente" pode aparecer em qualquer posição (0, 1 ou 2)
-      const { reels: finalReels, isNearMiss, isWin } = slotsResult(SYMBOLS);
+      const { reels: finalReels, isNearMiss, isWin } = createMarketSlotResult();
 
       setReels(finalReels);
       setIsSpinning(false);
 
       if (isWin) {
-        // MELHORIA: pagamento baseado na tabela de prêmios (símbolo importa)
         const mult = PAYTABLE[finalReels[0]] ?? 10;
         setLastWinMultiplier(mult);
         recordWin(betAmount * mult, 'SLOTS');
       } else if (isNearMiss) {
         setShowTriggerIntervention(true);
+        if (profile?.id) {
+          recordTrigger('NEAR_MISS', 'SLOTS', 'Recebeu um quase-ganho com dois simbolos alinhados e uma perda completa', profile.id);
+        }
       }
-    }, 2000);
-  }, [betAmount, isSpinning, recordBet, recordWin]);
+    }, 1600);
+  }, [betAmount, isSpinning, recordBet, recordWin, profile, recordTrigger]);
 
   const closeIntervention = useCallback(() => setShowTriggerIntervention(false), []);
 

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import useWalletStore from '../store/useWalletStore';
 import useAuthStore from '../store/useAuthStore';
 import useTriggerStore from '../store/useTriggerStore';
@@ -8,6 +8,7 @@ export const useRouletteLogic = () => {
   const [isSpinning, setIsSpinning] = useState(false);
   const [resultNumber, setResultNumber] = useState(null);
   const [resultColor, setResultColor] = useState(null);
+  const [spinHistory, setSpinHistory] = useState([]);
   
   const [betAmount, setBetAmountState] = useState(10);
   const [selectedColor, setSelectedColorState] = useState('RED');
@@ -61,6 +62,7 @@ export const useRouletteLogic = () => {
 
       setResultNumber(number);
       setResultColor(color);
+      setSpinHistory(prev => [{ number, color }, ...prev].slice(0, 10));
       setIsSpinning(false);
 
       if (color === selectedColor) {
@@ -88,7 +90,7 @@ export const useRouletteLogic = () => {
 
   return {
     isSpinning, resultNumber, resultColor, betAmount, setBetAmount,
-    selectedColor, setSelectedColor, showTriggerIntervention, 
+    selectedColor, setSelectedColor, spinHistory, showTriggerIntervention,
     showIllusionControlIntervention, spin, closeIntervention,
   };
 };

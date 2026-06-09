@@ -5,6 +5,7 @@ const initialStats = {
   CRASH:     { totalPlays: 0, totalWagered: 0, totalReturned: 0, pnl: 0 },
   ROULETTE:  { totalPlays: 0, totalWagered: 0, totalReturned: 0, pnl: 0 },
   SLOTS:     { totalPlays: 0, totalWagered: 0, totalReturned: 0, pnl: 0 },
+  TIGER_FORTUNE: { totalPlays: 0, totalWagered: 0, totalReturned: 0, pnl: 0 },
   SPORTS:    { totalPlays: 0, totalWagered: 0, totalReturned: 0, pnl: 0 },
   BLACKJACK: { totalPlays: 0, totalWagered: 0, totalReturned: 0, pnl: 0 },
 };

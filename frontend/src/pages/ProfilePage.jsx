@@ -6,17 +6,8 @@ import { toast } from 'react-hot-toast';
 import useAuthStore from '../store/useAuthStore';
 import useWalletStore from '../store/useWalletStore';
 import useTriggerStore from '../store/useTriggerStore';
-
-const TRIGGER_LABELS = {
-  FOMO: '😱 FOMO (Medo de Ficar de Fora)',
-  GAMBLERS_FALLACY: '🎲 Falácia do Jogador',
-  NEAR_MISS: '🎰 Quase-Ganho (Near-Miss)',
-  MARTINGALE: '📈 Martingale (Dobrar Aposta)',
-  SUNK_COST: '💸 Custo Irrecuperável',
-  ILLUSION_OF_CONTROL: '🎯 Ilusão de Controle',
-  HOT_HAND: '🔥 Falácia da Mão Quente',
-  LOSS_CHASING: '⏩ Perseguição de Prejuízo',
-};
+import BiasEducationPanel from '../components/BiasEducationPanel';
+import { getTriggerLabel } from '../components/biasEducation';
 
 const ProfilePage = () => {
   const profile = useAuthStore(s => s.profile);
@@ -130,6 +121,10 @@ const ProfilePage = () => {
         </div>
       </div>
 
+      <div className="glass-panel p-4 mb-4">
+        <BiasEducationPanel />
+      </div>
+
       {/* Gatilhos Psicológicos */}
       <div className="glass-panel p-4">
         <h4 className="fw-bold mb-3">
@@ -151,7 +146,7 @@ const ProfilePage = () => {
                 >
                   <div>
                     <span className="fw-bold" style={{ color: '#a855f7' }}>
-                      {TRIGGER_LABELS[t.trigger_type] || t.trigger_type}
+                      {getTriggerLabel(t.trigger_type)}
                     </span>
                     {t.description && <p className="small text-muted mb-0 mt-1">{t.description}</p>}
                   </div>
