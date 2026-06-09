@@ -37,9 +37,9 @@ export const GAME_TUTORIALS = {
         insight: 'Giros rapidos encurtam a pausa racional entre uma decisao e outra.',
       },
       {
-        title: '2. Leia as 8 linhas',
-        body: 'O jogo paga linhas horizontais, verticais e diagonais com tres simbolos compativeis.',
-        insight: 'Mais linhas aumentam movimento visual, mas nao removem a margem estatistica.',
+        title: '2. Leia as 5 linhas',
+        body: 'O jogo paga tres linhas horizontais e duas diagonais com tres simbolos compativeis.',
+        insight: 'A grade 3x3 fica simples de entender, mas a margem estatistica continua existindo.',
       },
       {
         title: '3. Entenda o Tigre Wild',

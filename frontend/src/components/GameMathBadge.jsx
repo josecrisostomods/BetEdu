@@ -1,5 +1,4 @@
 import { Scale } from 'lucide-react';
-import './Games.css';
 
 const GameMathBadge = ({ rtp, margin, reference }) => (
   <div className="math-standard-card">

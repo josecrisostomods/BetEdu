@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronLeft, ChevronRight, HelpCircle, Lightbulb, X } from 'lucide-react';
 import { GAME_TUTORIALS } from './gameTutorials';
-import './Games.css';
 
 const storageKeyFor = (gameId) => `betedu:tutorial:${gameId}:seen`;
 

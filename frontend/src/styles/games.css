@@ -1346,3 +1346,648 @@
     font-size: 1rem;
   }
 }
+
+/* Shared tutorial and math cards */
+.game-kicker,
+.panel-label {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.tutorial-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 215, 0, 0.1);
+  color: var(--gold);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutorial-modal {
+  width: min(560px, calc(100vw - 28px));
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: var(--radius-xl);
+  background: rgba(10, 12, 18, 0.98);
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  color: var(--text-main);
+}
+
+.tutorial-modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.tutorial-modal-header h3 {
+  margin: 4px 0 8px;
+  font-weight: 900;
+}
+
+.tutorial-modal-header p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.tutorial-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+}
+
+.tutorial-progress {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.tutorial-dot {
+  flex: 1;
+  height: 5px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tutorial-dot.active {
+  background: linear-gradient(90deg, var(--gold), var(--primary-color));
+}
+
+.tutorial-step-card {
+  min-height: 170px;
+  padding: 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tutorial-step-card h4 {
+  margin-bottom: 10px;
+  font-weight: 900;
+}
+
+.tutorial-step-card p {
+  color: var(--text-secondary);
+}
+
+.tutorial-insight {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 215, 0, 0.1);
+  color: #ffe58a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.tutorial-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.tutorial-count {
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.math-standard-card {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  border-radius: var(--radius-md);
+  background: rgba(34, 211, 238, 0.07);
+  color: var(--cyan);
+}
+
+.math-standard-card strong,
+.math-standard-card span,
+.math-standard-card small {
+  display: block;
+}
+
+.math-standard-card span {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.math-standard-card strong {
+  color: var(--text-main);
+  font-size: 0.92rem;
+}
+
+.math-standard-card small {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+/* Tiger Fortune premium */
+.tiger-pro-game {
+  display: grid;
+  gap: 24px;
+}
+
+.tiger-pro-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid rgba(255, 215, 0, 0.16);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(135deg, rgba(103, 24, 16, 0.82), rgba(9, 16, 16, 0.92)),
+    radial-gradient(circle at top right, rgba(255, 215, 0, 0.15), transparent 30%);
+}
+
+.tiger-pro-header h2 {
+  margin: 0 0 8px;
+  font-weight: 950;
+}
+
+.tiger-pro-header p:last-child {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.tiger-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tiger-jackpot-pill {
+  display: grid;
+  gap: 2px;
+  min-width: 190px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.tiger-jackpot-pill svg {
+  color: var(--gold);
+}
+
+.tiger-jackpot-pill span {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tiger-jackpot-pill strong {
+  color: var(--gold);
+  font-family: 'Orbitron', monospace;
+}
+
+.tiger-pro-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+}
+
+.tiger-cabinet,
+.tiger-control-card,
+.tiger-meter-card,
+.tiger-paytable-pro,
+.tiger-rounds,
+.tiger-control-panel {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-md);
+}
+
+.tiger-cabinet {
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(89, 24, 12, 0.96), rgba(10, 8, 14, 0.98)),
+    radial-gradient(circle at 50% 0, rgba(255, 215, 0, 0.16), transparent 28%);
+}
+
+.tiger-cabinet-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tiger-brand {
+  display: block;
+  color: var(--gold);
+  font-family: 'Orbitron', monospace;
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.tiger-cabinet-top strong {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.85rem;
+}
+
+.tiger-live-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tiger-live-badges span {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff3b0;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.tiger-stage {
+  position: relative;
+  padding: 26px;
+}
+
+.tiger-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(86px, 1fr));
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 2px solid rgba(255, 215, 0, 0.28);
+  border-radius: var(--radius-xl);
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 215, 0, 0.12);
+}
+
+.tiger-cell {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.18));
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.04);
+}
+
+.tiger-cell span {
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  line-height: 1;
+}
+
+.tiger-cell small {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tiger-cell.is-winning {
+  border-color: var(--gold);
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.38), inset 0 0 18px rgba(255, 215, 0, 0.2);
+}
+
+.tiger-payline-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 215, 0, 0.16);
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 0.72rem;
+}
+
+.tiger-payline-label.left { left: 16px; }
+.tiger-payline-label.right { right: 16px; }
+
+.tiger-result-strip {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 0.8fr;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tiger-result-strip div {
+  padding: 16px 18px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.tiger-result-strip span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tiger-result-strip strong {
+  color: var(--text-main);
+  font-weight: 900;
+}
+
+.tiger-control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.tiger-control-card,
+.tiger-meter-card,
+.tiger-paytable-pro,
+.tiger-rounds {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+}
+
+.tiger-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.tiger-bet-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.tiger-bet-presets button {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  font-weight: 900;
+  min-height: 36px;
+}
+
+.tiger-bet-presets button.active {
+  background: rgba(255, 215, 0, 0.18);
+  border-color: rgba(255, 215, 0, 0.42);
+  color: var(--gold);
+}
+
+.tiger-meter-card {
+  display: grid;
+  gap: 10px;
+}
+
+.tiger-meter-card div,
+.tiger-pay-row,
+.tiger-round-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.tiger-meter-card div {
+  color: var(--text-secondary);
+}
+
+.tiger-meter-card strong {
+  color: var(--text-main);
+  font-family: 'Orbitron', monospace;
+}
+
+.tiger-pay-row,
+.tiger-round-row {
+  min-height: 38px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.tiger-pay-row:last-child,
+.tiger-round-row:last-child {
+  border-bottom: none;
+}
+
+.tiger-pay-symbol {
+  font-size: 1.4rem;
+}
+
+.tiger-pay-row strong {
+  color: var(--gold);
+}
+
+.tiger-rounds p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.tiger-round-row.win em { color: var(--primary-color); }
+.tiger-round-row.near em { color: var(--gold); }
+.tiger-round-row.loss em { color: var(--danger-color); }
+
+/* Crash live table upgrades */
+.crash-live-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.crash-live-summary div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.summary-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+.crash-player-list {
+  display: grid;
+  gap: 7px;
+  max-height: 420px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.crash-player-row {
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 0;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.crash-player-row.status-cashed_out {
+  border-color: rgba(0, 255, 100, 0.22);
+  background: rgba(0, 255, 100, 0.07);
+}
+
+.crash-player-row.status-crashed {
+  opacity: 0.72;
+}
+
+.crash-player-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
+
+.crash-player-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.crash-player-side {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  min-width: 82px;
+}
+
+.crash-player-side span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.crash-player-status {
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.crash-player-status.live {
+  color: var(--cyan);
+}
+
+.crash-player-status.cashed_out {
+  color: var(--primary-color);
+}
+
+.crash-player-status.crashed {
+  color: var(--danger-color);
+}
+
+.crash-player-side em {
+  color: var(--primary-color);
+  font-style: normal;
+  font-size: 0.76rem;
+}
+
+.crash-social-note {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 215, 0, 0.08);
+  color: #ffe58a;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 992px) {
+  .tiger-pro-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tiger-pro-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 640px) {
+  .tiger-pro-header,
+  .tiger-stage {
+    padding: 16px;
+  }
+
+  .tiger-cabinet-top,
+  .tiger-result-strip {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .tiger-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .tiger-cell {
+    min-height: 96px;
+  }
+
+  .tiger-payline-label {
+    display: none;
+  }
+
+  .crash-live-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .crash-player-row {
+    flex-direction: column;
+  }
+
+  .crash-player-side {
+    width: 100%;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    justify-items: start;
+  }
+}

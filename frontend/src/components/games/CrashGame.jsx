@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Clock3, Rocket, TrendingUp, Users } from 'lucide-react';
 import { useCrashLogic } from '../../hooks/useCrashLogic';
 
-const PLAYER_COLORS = ['#a855f7', '#3b82f6', '#f59e0b'];
-const PLAYER_INITIALS = ['J', 'M', 'P'];
+const formatBRL = (value) => `R$ ${Number(value).toFixed(2)}`;
 
 const CrashGame = () => {
   const {
@@ -25,9 +25,18 @@ const CrashGame = () => {
     return 'idle';
   };
 
+  const liveCount = fakePlayers.filter(p => p.status === 'live').length;
+  const cashoutCount = fakePlayers.filter(p => p.status === 'cashed_out').length;
+  const tableVolume = fakePlayers.reduce((sum, player) => sum + Number(player.bet), 0);
+
+  const statusLabelFor = (player) => {
+    if (player.status === 'cashed_out') return `${player.cashoutMultiplier}x`;
+    if (player.status === 'crashed') return 'Perdeu';
+    return isPlaying ? 'Ao vivo' : 'Na fila';
+  };
+
   return (
     <div className="crash-game">
-      {/* Main Screen */}
       <div className="crash-screen">
         <div className="crash-rocket-container">
           {isPlaying && (
@@ -36,7 +45,7 @@ const CrashGame = () => {
               animate={{ y: [0, -8, 0] }}
               transition={{ repeat: Infinity, duration: 0.8 }}
             >
-              🚀
+              <Rocket size={54} />
             </motion.div>
           )}
           {hasCrashed && (
@@ -46,11 +55,11 @@ const CrashGame = () => {
               animate={{ scale: 0, opacity: 0, rotate: 45 }}
               transition={{ duration: 0.5 }}
             >
-              💥
+              CRASH
             </motion.div>
           )}
           {!isPlaying && !hasCrashed && (
-            <div className="crash-rocket" style={{ opacity: 0.3 }}>🚀</div>
+            <div className="crash-rocket" style={{ opacity: 0.35 }}><Rocket size={54} /></div>
           )}
         </div>
 
@@ -71,7 +80,7 @@ const CrashGame = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
             >
-              CRASHED!
+              CRASHED
             </motion.div>
           )}
           {isPlaying && (
@@ -80,20 +89,18 @@ const CrashGame = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >
-              ● AO VIVO
+              AO VIVO
             </motion.div>
           )}
           {!isPlaying && !hasCrashed && (
             <div className="crash-status-text waiting">
-              Faça sua aposta
+              Faca sua aposta
             </div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* Sidebar */}
       <div className="crash-sidebar">
-        {/* Controls */}
         <div className="crash-controls">
           <div className="game-label">Valor da Aposta</div>
           <div className="bet-input-group" style={{ marginBottom: 16 }}>
@@ -115,7 +122,7 @@ const CrashGame = () => {
               onClick={startGame}
               aria-label="Iniciar Jogo"
             >
-              🚀 Apostar
+              Apostar
             </button>
           ) : (
             <button
@@ -123,46 +130,73 @@ const CrashGame = () => {
               onClick={cashOut}
               aria-label="Sacar Dinheiro"
             >
-              💰 Sacar {(betAmount * multiplier).toFixed(2)}
+              Sacar {formatBRL(betAmount * multiplier)}
             </button>
           )}
         </div>
 
-        {/* Live Players */}
         <div className="crash-players-panel">
           <div className="crash-players-title">
             <span className="live-dot" />
-            Apostas ao Vivo (Fictício)
+            Mesa ao vivo ficticia
           </div>
 
-          {fakePlayers.map((p, idx) => (
-            <motion.div
-              key={idx}
-              className="crash-player-row"
-              initial={p.cashedOut ? { backgroundColor: 'rgba(0, 255, 100, 0.05)' } : {}}
-              animate={p.cashedOut ? { backgroundColor: 'rgba(0, 255, 100, 0.08)' } : { backgroundColor: 'transparent' }}
-            >
-              <div className="crash-player-info">
-                <div
-                  className="crash-player-avatar"
-                  style={{ background: PLAYER_COLORS[idx] }}
+          <div className="crash-live-summary">
+            <div>
+              <Users size={15} />
+              <span>{liveCount}/{fakePlayers.length} ao vivo</span>
+            </div>
+            <div>
+              <TrendingUp size={15} />
+              <span>{formatBRL(tableVolume)}</span>
+            </div>
+            <div>
+              <span className="summary-dot" />
+              <span>{cashoutCount} saques</span>
+            </div>
+          </div>
+
+          <div className="crash-player-list">
+            <AnimatePresence initial={false}>
+              {fakePlayers.map((player) => (
+                <motion.div
+                  key={player.id}
+                  layout
+                  className={`crash-player-row status-${player.status}`}
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: 16 }}
                 >
-                  {PLAYER_INITIALS[idx]}
-                </div>
-                <div>
-                  <div className="crash-player-name">{p.name}</div>
-                  <div className="crash-player-bet">R$ {p.bet}</div>
-                </div>
-              </div>
-              <div className={`crash-player-cashout ${p.cashedOut ? '' : 'pending'}`}>
-                {p.cashedOut ? `+R$ ${p.winAmount}` : '—'}
-              </div>
-            </motion.div>
-          ))}
+                  <div className="crash-player-info">
+                    <div className="crash-player-avatar" style={{ background: player.color }}>
+                      {player.initials}
+                    </div>
+                    <div>
+                      <div className="crash-player-name">{player.name}</div>
+                      <div className="crash-player-meta">
+                        <span><Clock3 size={12} /> {player.joinedAtLabel}</span>
+                        <span>entrada {player.entryMultiplier}x</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="crash-player-side">
+                    <span>{formatBRL(player.bet)}</span>
+                    <strong className={`crash-player-status ${player.status}`}>
+                      {statusLabelFor(player)}
+                    </strong>
+                    {player.status === 'cashed_out' && <em>+{formatBRL(player.winAmount)}</em>}
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+
+          <div className="crash-social-note">
+            <strong>Educativo:</strong> nomes e valores sao ficticios. O objetivo e mostrar como prova social cria pressao.
+          </div>
         </div>
       </div>
 
-      {/* Educational Alert */}
       <AnimatePresence>
         {showTriggerIntervention && (
           <motion.div
@@ -173,17 +207,17 @@ const CrashGame = () => {
           >
             <div className="edu-alert" role="alertdialog" aria-modal="true">
               <div className="edu-alert-title warning">
-                💡 Alerta Psicológico: FOMO & Efeito Manada
+                Alerta Psicologico: FOMO e Efeito Manada
               </div>
               <div className="edu-alert-body">
-                Você viu outros "jogadores" sacando altos valores e sentiu que deveria esperar mais para lucrar também?
-                Isso é o <strong>FOMO (Fear of Missing Out)</strong>. O medo de "ficar para trás" ofusca a racionalidade estatística.
+                Ver apostadores ficticios sacando antes do crash pode dar vontade de esperar mais para copiar o resultado.
+                Isso e prova social: o resultado dos outros nao muda o risco da sua rodada.
               </div>
               <div className="edu-alert-footer">
-                <strong>⚖️ Realidade Matemática:</strong> Este jogo está configurado com <strong>15% de Margem da Casa</strong> (RTP de 85%), que é o exato limite máximo de exploração permitido pela <strong>Portaria SPA/MF nº 1.207/2024</strong> no Brasil para jogos online.
+                Realidade matematica: este simulador usa RTP perto de 97% e margem de 3%. Rodadas boas nao removem a vantagem esperada da casa.
               </div>
               <button className="edu-alert-btn warning" onClick={closeIntervention}>
-                Entendi a armadilha
+                Entendi a pressao social
               </button>
             </div>
           </motion.div>

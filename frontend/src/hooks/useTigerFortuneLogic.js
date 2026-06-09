@@ -16,9 +16,6 @@ const PAYLINES = [
   [0, 1, 2],
   [3, 4, 5],
   [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
   [0, 4, 8],
   [2, 4, 6],
 ];
@@ -116,6 +113,15 @@ const createMarketTigerResult = () => {
   };
 };
 
+const formatRoundTime = () => new Date().toLocaleTimeString('pt-BR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+const createRoundId = () => globalThis.crypto?.randomUUID?.()
+  || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
 export const useTigerFortuneLogic = () => {
   const [grid, setGrid] = useState(() => createLossGrid());
   const [betAmount, setBetAmount] = useState(10);
@@ -126,6 +132,8 @@ export const useTigerFortuneLogic = () => {
   const [showVolatilityAlert, setShowVolatilityAlert] = useState(false);
   const [lossStreak, setLossStreak] = useState(0);
   const [nearMissCount, setNearMissCount] = useState(0);
+  const [lastWinAmount, setLastWinAmount] = useState(0);
+  const [recentRounds, setRecentRounds] = useState([]);
 
   const { recordBet, recordWin } = useWalletStore();
   const { profile } = useAuthStore();
@@ -144,6 +152,7 @@ export const useTigerFortuneLogic = () => {
     setIsSpinning(true);
     setWinningLines([]);
     setLastMultiplier(0);
+    setLastWinAmount(0);
     setShowVolatilityAlert(false);
     setResultMessage('Os simbolos estao girando...');
 
@@ -164,10 +173,23 @@ export const useTigerFortuneLogic = () => {
       setIsSpinning(false);
 
       if (totalMultiplier > 0) {
-        recordWin(betAmount * totalMultiplier, 'TIGER_FORTUNE');
+        const winAmount = betAmount * totalMultiplier;
+        recordWin(winAmount, 'TIGER_FORTUNE');
+        setLastWinAmount(winAmount);
         setLossStreak(0);
         setNearMissCount(0);
         setResultMessage(`Ganhou ${totalMultiplier}x em ${nextWinningLines.length} linha(s).`);
+        setRecentRounds((current) => [
+          {
+            id: createRoundId(),
+            time: formatRoundTime(),
+            status: 'win',
+            label: `${nextWinningLines.length} linha(s)`,
+            multiplier: `${totalMultiplier}x`,
+            amount: winAmount,
+          },
+          ...current,
+        ].slice(0, 6));
         return;
       }
 
@@ -181,11 +203,33 @@ export const useTigerFortuneLogic = () => {
         setNearMissCount((current) => current + 1);
         setShowVolatilityAlert(true);
         setResultMessage('Quase formou linha. Esse e exatamente o ponto educativo.');
+        setRecentRounds((current) => [
+          {
+            id: createRoundId(),
+            time: formatRoundTime(),
+            status: 'near',
+            label: 'Quase-ganho',
+            multiplier: '0x',
+            amount: 0,
+          },
+          ...current,
+        ].slice(0, 6));
         if (profile?.id) {
           recordTrigger('NEAR_MISS', 'TIGER_FORTUNE', 'Viu uma linha quase completa no Tiger Fortune', profile.id);
         }
       } else {
         setResultMessage('Sem linha premiada nesta rodada.');
+        setRecentRounds((current) => [
+          {
+            id: createRoundId(),
+            time: formatRoundTime(),
+            status: 'loss',
+            label: 'Sem linha',
+            multiplier: '0x',
+            amount: 0,
+          },
+          ...current,
+        ].slice(0, 6));
       }
     }, 1500);
   }, [betAmount, isSpinning, recordBet, recordWin, profile, recordTrigger]);
@@ -200,6 +244,8 @@ export const useTigerFortuneLogic = () => {
     winningLines,
     highlightedIndexes,
     lastMultiplier,
+    lastWinAmount,
+    recentRounds,
     resultMessage,
     tigerCount,
     lossStreak,
