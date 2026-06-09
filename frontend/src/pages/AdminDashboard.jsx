@@ -22,7 +22,6 @@ const GAME_LABELS = {
 };
 
 const PIE_COLORS = ['#00ff64', '#ff3232'];
-const BAR_COLORS = ['#00ff64', '#6366f1', '#f59e0b', '#ef4444', '#06b6d4'];
 
 const AdminDashboard = () => {
   const [allUsers, setAllUsers] = useState([]);
@@ -33,11 +32,7 @@ const AdminDashboard = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const adminResetUser = useWalletStore(s => s.adminResetUser);
 
-  useEffect(() => {
-    loadAllData();
-  }, [refreshKey]);
-
-  const loadAllData = async () => {
+  async function loadAllData() {
     setLoading(true);
     try {
       const [usersRes, betsRes, triggersRes] = await Promise.all([
@@ -53,7 +48,11 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    void Promise.resolve().then(loadAllData);
+  }, [refreshKey]);
 
   const handleResetUser = async (userId, username) => {
     if (!window.confirm(`Resetar o saldo e histórico de "${username}"? Isso apaga TUDO.`)) return;
@@ -94,6 +93,10 @@ const AdminDashboard = () => {
   const triggerBarData = Object.entries(triggerCountMap)
     .map(([type, count]) => ({ trigger: getTriggerLabel(type), ativacoes: count }))
     .sort((a, b) => b.ativacoes - a.ativacoes);
+  const usersWithTriggers = new Set(allTriggers.map(t => t.user_id)).size;
+  const avgBetsPerUser = totalUsers > 0 ? totalBets / totalUsers : 0;
+  const topTrigger = triggerBarData[0];
+  const topGame = gameBarData[0];
 
   // ─── Dados por usuário ───
   const getUserBets = (userId) => allBets.filter(b => b.user_id === userId);
@@ -142,6 +145,33 @@ const AdminDashboard = () => {
             </motion.div>
           </div>
         ))}
+      </div>
+
+      <div className="dashboard-insight-grid mb-4">
+        <div className="dashboard-insight-card">
+          <Users size={22} />
+          <span>Usuários com vieses</span>
+          <strong>{usersWithTriggers}/{totalUsers}</strong>
+          <small>{totalUsers ? `${((usersWithTriggers / totalUsers) * 100).toFixed(1)}% da base` : 'Sem usuarios ainda.'}</small>
+        </div>
+        <div className="dashboard-insight-card">
+          <Brain size={22} />
+          <span>Viés dominante</span>
+          <strong>{topTrigger?.trigger || 'Nenhum ainda'}</strong>
+          <small>{topTrigger ? `${topTrigger.ativacoes} ativacao(oes)` : 'Sem gatilhos registrados.'}</small>
+        </div>
+        <div className="dashboard-insight-card">
+          <Gamepad2 size={22} />
+          <span>Jogo dominante</span>
+          <strong>{topGame?.game || 'Nenhum ainda'}</strong>
+          <small>{topGame ? `${topGame.apostas} aposta(s)` : 'Sem apostas registradas.'}</small>
+        </div>
+        <div className="dashboard-insight-card">
+          <TrendingUp size={22} />
+          <span>Média por usuário</span>
+          <strong>{avgBetsPerUser.toFixed(1)}</strong>
+          <small>Apostas registradas por usuário.</small>
+        </div>
       </div>
 
       {/* Charts Row */}
@@ -282,7 +312,6 @@ const AdminDashboard = () => {
                                 {Object.entries(GAME_LABELS).map(([key, label]) => {
                                   const gameBets = userBets.filter(b => b.game_type === key);
                                   if (gameBets.length === 0) return null;
-                                  const totalWagered = gameBets.reduce((s, b) => s + Number(b.bet_amount), 0);
                                   const totalPnl = gameBets.reduce((s, b) => s + Number(b.pnl), 0);
                                   return (
                                     <div key={key} className="d-flex justify-content-between mb-1 small">

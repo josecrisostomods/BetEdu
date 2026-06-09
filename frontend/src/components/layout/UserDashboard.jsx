@@ -1,8 +1,12 @@
-import React from 'react';
+import { useEffect } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
+import { Brain, Gamepad2, Gauge, Users } from 'lucide-react';
+import useAuthStore from '../../store/useAuthStore';
 import useWalletStore from '../../store/useWalletStore';
+import useTriggerStore from '../../store/useTriggerStore';
 import BiasEducationPanel from '../BiasEducationPanel';
+import { getTriggerLabel } from '../biasEducation';
 
 const GAME_LABELS = {
   CRASH:     '🚀 Crash (Foguetinho)',
@@ -21,7 +25,15 @@ const StatCard = ({ title, value, color }) => (
 );
 
 const UserDashboard = () => {
+  const profile = useAuthStore(s => s.profile);
   const { balance, balanceHistory, stats } = useWalletStore();
+  const { triggers, loadUserTriggers } = useTriggerStore();
+
+  useEffect(() => {
+    if (profile?.id) {
+      loadUserTriggers(profile.id);
+    }
+  }, [profile?.id, loadUserTriggers]);
 
   // KPIs globais computados a partir do objeto stats (Fix #3)
   const allGames = Object.values(stats);
@@ -29,6 +41,19 @@ const UserDashboard = () => {
   const totalWagered   = allGames.reduce((s, g) => s + g.totalWagered, 0);
   const totalReturned  = allGames.reduce((s, g) => s + g.totalReturned, 0);
   const globalPnl      = totalReturned - totalWagered;
+  const returnRate = totalWagered > 0 ? (totalReturned / totalWagered) * 100 : 0;
+  const topGame = Object.entries(stats)
+    .map(([key, data]) => ({ key, label: GAME_LABELS[key] || key, plays: data.totalPlays }))
+    .sort((a, b) => b.plays - a.plays)[0];
+  const triggerRanking = Object.entries(
+    triggers.reduce((acc, trigger) => {
+      acc[trigger.trigger_type] = (acc[trigger.trigger_type] || 0) + 1;
+      return acc;
+    }, {})
+  )
+    .map(([type, count]) => ({ type, label: getTriggerLabel(type), count }))
+    .sort((a, b) => b.count - a.count);
+  const topTrigger = triggerRanking[0];
 
   const formatBRL = (n) => `R$ ${n.toFixed(2)}`;
 
@@ -60,6 +85,33 @@ const UserDashboard = () => {
       </div>
 
       {/* Gráfico de Evolução do Saldo */}
+      <div className="dashboard-insight-grid mb-4">
+        <div className="dashboard-insight-card">
+          <Brain size={22} />
+          <span>Viés mais recorrente</span>
+          <strong>{topTrigger ? topTrigger.label : 'Nenhum ainda'}</strong>
+          <small>{topTrigger ? `${topTrigger.count} ativacao(oes)` : 'Jogue para formar historico.'}</small>
+        </div>
+        <div className="dashboard-insight-card">
+          <Gauge size={22} />
+          <span>Taxa de retorno</span>
+          <strong>{returnRate ? `${returnRate.toFixed(1)}%` : '0%'}</strong>
+          <small>Retorno dividido pelo volume apostado.</small>
+        </div>
+        <div className="dashboard-insight-card">
+          <Gamepad2 size={22} />
+          <span>Jogo mais usado</span>
+          <strong>{topGame?.plays ? topGame.label : 'Nenhum ainda'}</strong>
+          <small>{topGame?.plays ? `${topGame.plays} jogada(s)` : 'Sem jogadas registradas.'}</small>
+        </div>
+        <div className="dashboard-insight-card">
+          <Users size={22} />
+          <span>Perfil atual</span>
+          <strong>{profile?.username || 'Usuario demo'}</strong>
+          <small>Totais de usuarios ficam no painel admin.</small>
+        </div>
+      </div>
+
       <div className="glass-panel p-4 mb-4">
         <h4 className="fw-bold mb-1">Evolução do Saldo ao Longo do Tempo</h4>
         <p className="text-muted small mb-4">Evidência matemática do House Edge drenando o capital a longo prazo.</p>

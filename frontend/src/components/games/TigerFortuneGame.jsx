@@ -37,9 +37,9 @@ const TigerFortuneGame = () => {
     <div className="tiger-pro-game">
       <section className="tiger-pro-header">
         <div>
-          <p className="game-kicker">Tiger Fortune educativo</p>
-          <h2>Tiger Fortune com leitura profissional de risco</h2>
-          <p>Visual premium, RTP visivel, linhas claras e historico para mostrar que brilho nao muda probabilidade.</p>
+          <p className="game-kicker">Slot 3x3</p>
+          <h2>Tiger Fortune</h2>
+          <p>Gire a grade 3x3, acompanhe as 5 linhas, veja pagamentos e historico da rodada em tempo real.</p>
         </div>
         <div className="tiger-header-actions">
           <GameTutorial gameId="tigerFortune" />
@@ -148,7 +148,7 @@ const TigerFortuneGame = () => {
             </div>
             <div>
               <AlertTriangle size={18} />
-              <span>Quase-ganhos</span>
+              <span>Rodadas quase</span>
               <strong>{nearMissCount}</strong>
             </div>
             <div>
@@ -196,13 +196,12 @@ const TigerFortuneGame = () => {
         {showVolatilityAlert && (
           <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="edu-alert" role="alertdialog" aria-modal="true">
-              <div className="edu-alert-title warning">Alerta Educacional: volatilidade do tigrinho</div>
+              <div className="edu-alert-title warning">Pausa rápida</div>
               <div className="edu-alert-body">
-                Luz, som, quase-ganho e simbolos raros aumentam expectativa. Mesmo quando parece que faltou pouco,
-                a rodada foi perda completa e o proximo giro nao ficou mais facil.
+                Quando uma linha fica incompleta por pouco, trate como rodada sem premio. O proximo giro comeca do zero.
               </div>
               <div className="edu-alert-footer">
-                <Sparkles size={16} /> Use o historico, RTP e valor apostado para separar entretenimento visual de probabilidade.
+                <Sparkles size={16} /> Confira historico, RTP e valor apostado antes de girar novamente.
               </div>
               <button className="edu-alert-btn warning" onClick={closeVolatilityAlert}>
                 Entendi a volatilidade

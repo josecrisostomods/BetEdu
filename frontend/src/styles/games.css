@@ -1367,9 +1367,10 @@
   padding: 0 16px;
   border: 1px solid rgba(255, 215, 0, 0.35);
   border-radius: var(--radius-sm);
-  background: rgba(255, 215, 0, 0.1);
+  background: rgba(255, 215, 0, 0.16);
   color: var(--gold);
   font-weight: 800;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.08);
   cursor: pointer;
 }
 
@@ -1562,7 +1563,7 @@
 }
 
 .tiger-jackpot-pill span {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -1674,7 +1675,7 @@
 }
 
 .tiger-cell small {
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(255, 255, 255, 0.82);
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -1714,7 +1715,7 @@
 
 .tiger-result-strip span {
   display: block;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -1819,7 +1820,7 @@
 
 .tiger-rounds p {
   margin: 0;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.86rem;
 }
 
