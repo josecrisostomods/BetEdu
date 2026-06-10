@@ -1910,7 +1910,7 @@
 .crash-player-list {
   display: grid;
   gap: 7px;
-  max-height: 420px;
+  max-height: 200px;
   overflow: auto;
   padding-right: 2px;
 }
