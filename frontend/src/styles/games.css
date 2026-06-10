@@ -8,9 +8,9 @@
    ═══════════════════════════════════════════════════════════ */
 
 .crash-game {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .crash-screen {
@@ -128,9 +128,10 @@
 
 /* Crash Sidebar */
 .crash-sidebar {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 320px 1fr;
   gap: 16px;
+  align-items: start;
 }
 
 .crash-controls {
@@ -1257,7 +1258,7 @@
    ═══════════════════════════════════════════════════════════ */
 
 @media (max-width: 992px) {
-  .crash-game {
+  .crash-sidebar {
     grid-template-columns: 1fr;
   }
   
@@ -1909,10 +1910,11 @@
 
 .crash-player-list {
   display: grid;
-  gap: 7px;
-  max-height: 200px;
-  overflow: auto;
-  padding-right: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
 }
 
 .crash-player-row {
