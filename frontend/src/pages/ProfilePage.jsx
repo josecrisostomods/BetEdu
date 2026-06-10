@@ -176,6 +176,10 @@ const ProfilePage = () => {
                   className="form-control bg-dark text-white border-secondary"
                   value={newBalance}
                   onChange={e => setNewBalance(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') handleSaveBalance();
+                  }}
+                  autoFocus
                 />
               </div>
               <div className="modal-footer">

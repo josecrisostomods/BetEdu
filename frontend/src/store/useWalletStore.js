@@ -210,7 +210,13 @@ const useWalletStore = create((set, get) => ({
 
   // ─── Admin: altera saldo de QUALQUER usuário ───
   adminSetBalance: async (targetUserId, newAmount) => {
-    await supabase.from('profiles').update({ balance: Number(newAmount) }).eq('id', targetUserId);
+    const numAmount = Number(newAmount) || 0;
+    await supabase.from('profiles').update({ balance: numAmount }).eq('id', targetUserId);
+    await supabase.from('balance_history').insert({
+      user_id: targetUserId,
+      balance: numAmount,
+      game_type: 'ADMIN_EDIT',
+    });
   },
 
   // ─── Admin: reseta TUDO de um usuário ───
