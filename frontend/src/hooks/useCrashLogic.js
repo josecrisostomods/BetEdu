@@ -67,35 +67,33 @@ const createRoundPlayers = () => Array.from(
 );
 
 export const useCrashLogic = () => {
+  const [phase, setPhase] = useState('WAITING'); // WAITING, PLAYING, CRASHED
+  const [countdown, setCountdown] = useState(5.0);
   const [multiplier, setMultiplier] = useState(1.0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasCrashed, setHasCrashed] = useState(false);
+  
   const [betAmount, setBetAmount] = useState(10);
   const [showTriggerIntervention, setShowTriggerIntervention] = useState(false);
   const [fakePlayers, setFakePlayers] = useState(() => createRoundPlayers());
+  
+  // userState: 'idle' | 'playing' | 'cashed_out' | 'crashed'
+  const [userState, setUserState] = useState('idle');
 
   const { recordBet, recordWin } = useWalletStore();
   const { profile } = useAuthStore();
   const recordTrigger = useTriggerStore(s => s.recordTrigger);
 
   const intervalRef = useRef(null);
+  
+  // Refs for loop state to avoid dependency cycles
+  const phaseRef = useRef('WAITING');
+  const countdownRef = useRef(5.0);
   const multiplierRef = useRef(1.0);
   const targetRef = useRef(0);
-  const playingRef = useRef(false);
-
-  const clearGameInterval = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => () => clearGameInterval(), [clearGameInterval]);
+  const userStateRef = useRef('idle');
 
   const updateFakePlayerCashouts = useCallback((currentMult) => {
     setFakePlayers(prev => prev.map((player) => {
       if (player.status !== 'live' || currentMult < player.targetCashout) return player;
-
       return {
         ...player,
         status: 'cashed_out',
@@ -107,7 +105,6 @@ export const useCrashLogic = () => {
 
   const maybeAddLivePlayer = useCallback((currentMult) => {
     if (currentMult > 1.45 || !probability(0.18)) return;
-
     setFakePlayers(prev => {
       if (prev.length >= 12) return prev;
       return [
@@ -117,86 +114,104 @@ export const useCrashLogic = () => {
     });
   }, []);
 
-  const startGame = useCallback(() => {
-    if (playingRef.current || showTriggerIntervention) return;
+  const changePhase = useCallback((newPhase) => {
+    phaseRef.current = newPhase;
+    setPhase(newPhase);
+  }, []);
+
+  const changeUserState = useCallback((newState) => {
+    userStateRef.current = newState;
+    setUserState(newState);
+  }, []);
+
+  // Main game loop
+  useEffect(() => {
+    intervalRef.current = setInterval(() => {
+      if (phaseRef.current === 'WAITING') {
+        countdownRef.current = Math.max(0, countdownRef.current - 0.1);
+        setCountdown(countdownRef.current);
+        
+        if (countdownRef.current <= 0) {
+          // Transition to PLAYING
+          changePhase('PLAYING');
+          multiplierRef.current = 1.0;
+          setMultiplier(1.0);
+          targetRef.current = crashPoint(0.03, 25.0);
+        }
+      } else if (phaseRef.current === 'PLAYING') {
+        const step = Number((0.03 + multiplierRef.current * 0.007).toFixed(3));
+        const next = Number((multiplierRef.current + step).toFixed(2));
+        multiplierRef.current = next;
+        
+        if (next >= targetRef.current) {
+          // Transition to CRASHED
+          changePhase('CRASHED');
+          multiplierRef.current = targetRef.current;
+          setMultiplier(targetRef.current);
+
+          // Mark fake players as crashed
+          setFakePlayers(currentFakePlayers => {
+            const hadCashout = currentFakePlayers.some(p => p.status === 'cashed_out');
+            if (targetRef.current > 1.2 && hadCashout && profile?.id) {
+              setTimeout(() => {
+                setShowTriggerIntervention(true);
+              }, 1200);
+              recordTrigger('FOMO', 'CRASH', 'Viu apostadores fictícios sacando antes do crash e recebeu alerta de prova social', profile.id);
+            }
+            return currentFakePlayers.map(player => (
+              player.status === 'live' ? { ...player, status: 'crashed' } : player
+            ));
+          });
+
+          // Settle user if they didn't cash out
+          if (userStateRef.current === 'playing') {
+            changeUserState('crashed');
+          }
+
+          // Wait 3 seconds, then restart round
+          setTimeout(() => {
+            changePhase('WAITING');
+            countdownRef.current = 5.0;
+            setCountdown(5.0);
+            setFakePlayers(createRoundPlayers());
+            changeUserState('idle');
+          }, 3000);
+          
+          return; // Skip multiplier update if crashed
+        }
+
+        setMultiplier(next);
+        updateFakePlayerCashouts(next);
+        maybeAddLivePlayer(next);
+      }
+    }, 100);
+
+    return () => clearInterval(intervalRef.current);
+  }, [changePhase, changeUserState, updateFakePlayerCashouts, maybeAddLivePlayer, profile, recordTrigger]);
+
+  const placeBet = useCallback(() => {
+    if (phaseRef.current !== 'WAITING' || userStateRef.current !== 'idle' || showTriggerIntervention) return;
 
     const { balance } = useWalletStore.getState();
     if (betAmount <= 0 || betAmount > balance) return;
 
-    // Padrao de mercado para jogos crash populares: RTP perto de 97%.
-    const target = crashPoint(0.03, 25.0);
-
     recordBet(betAmount, 'CRASH');
-
-    multiplierRef.current = 1.0;
-    targetRef.current = target;
-    playingRef.current = true;
-
-    setMultiplier(1.0);
-    setIsPlaying(true);
-    setHasCrashed(false);
-    setShowTriggerIntervention(false);
-    setFakePlayers(createRoundPlayers());
-
-    clearGameInterval();
-
-    intervalRef.current = setInterval(() => {
-      const step = Number((0.03 + multiplierRef.current * 0.007).toFixed(3));
-      const next = Number((multiplierRef.current + step).toFixed(2));
-      multiplierRef.current = next;
-
-      if (next >= targetRef.current) {
-        clearGameInterval();
-        playingRef.current = false;
-        setMultiplier(targetRef.current);
-        setIsPlaying(false);
-        setHasCrashed(true);
-
-        setFakePlayers(currentFakePlayers => {
-          const hadCashout = currentFakePlayers.some(p => p.status === 'cashed_out');
-          const settledPlayers = currentFakePlayers.map(player => (
-            player.status === 'live' ? { ...player, status: 'crashed' } : player
-          ));
-
-          if (targetRef.current > 1.2 && hadCashout && profile?.id) {
-            setTimeout(() => {
-              setShowTriggerIntervention(true);
-            }, 1200);
-            recordTrigger('FOMO', 'CRASH', 'Viu apostadores ficticios sacando antes do crash e recebeu alerta de prova social', profile.id);
-          }
-
-          return settledPlayers;
-        });
-        return;
-      }
-
-      setMultiplier(next);
-      updateFakePlayerCashouts(next);
-      maybeAddLivePlayer(next);
-    }, 100);
-  }, [
-    betAmount,
-    recordBet,
-    clearGameInterval,
-    updateFakePlayerCashouts,
-    maybeAddLivePlayer,
-    profile,
-    recordTrigger,
-  ]);
+    changeUserState('playing');
+  }, [betAmount, recordBet, showTriggerIntervention, changeUserState]);
 
   const cashOut = useCallback(() => {
-    if (!playingRef.current) return;
-    clearGameInterval();
-    playingRef.current = false;
+    if (phaseRef.current !== 'PLAYING' || userStateRef.current !== 'playing') return;
+    
     const winTotal = Number((betAmount * multiplierRef.current).toFixed(2));
     recordWin(winTotal, 'CRASH');
-    setIsPlaying(false);
-  }, [betAmount, recordWin, clearGameInterval]);
+    
+    changeUserState('cashed_out');
+  }, [betAmount, recordWin, changeUserState]);
 
   const closeIntervention = useCallback(() => setShowTriggerIntervention(false), []);
 
   return {
-    multiplier, isPlaying, hasCrashed, betAmount, setBetAmount,
-    showTriggerIntervention, fakePlayers, startGame, cashOut, closeIntervention,
+    phase, countdown, multiplier, betAmount, setBetAmount,
+    showTriggerIntervention, fakePlayers, userState, placeBet, cashOut, closeIntervention,
   };
 };

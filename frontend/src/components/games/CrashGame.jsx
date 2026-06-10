@@ -8,17 +8,21 @@ const formatBRL = (value) => `R$ ${Number(value).toFixed(2)}`;
 
 const CrashGame = () => {
   const {
+    phase,
+    countdown,
     multiplier,
-    isPlaying,
-    hasCrashed,
     betAmount,
     setBetAmount,
     showTriggerIntervention,
     fakePlayers,
-    startGame,
+    userState,
+    placeBet,
     cashOut,
     closeIntervention
   } = useCrashLogic();
+
+  const isPlaying = phase === 'PLAYING';
+  const hasCrashed = phase === 'CRASHED';
 
   const getMultiplierClass = () => {
     if (hasCrashed) return 'crashed';
@@ -34,6 +38,59 @@ const CrashGame = () => {
     if (player.status === 'cashed_out') return `${player.cashoutMultiplier}x`;
     if (player.status === 'crashed') return 'Perdeu';
     return isPlaying ? 'Ao vivo' : 'Na fila';
+  };
+
+  const renderBetButton = () => {
+    if (phase === 'WAITING') {
+      if (userState === 'idle') {
+        return (
+          <button
+            className="game-btn game-btn-primary"
+            onClick={placeBet}
+            aria-label="Apostar"
+          >
+            Apostar
+          </button>
+        );
+      }
+      return (
+        <button className="game-btn" disabled style={{ background: '#333', color: '#999' }}>
+          Aposta Registrada
+        </button>
+      );
+    }
+
+    if (phase === 'PLAYING') {
+      if (userState === 'playing') {
+        return (
+          <button
+            className="game-btn game-btn-gold"
+            onClick={cashOut}
+            aria-label="Sacar Dinheiro"
+          >
+            Sacar {formatBRL(betAmount * multiplier)}
+          </button>
+        );
+      }
+      if (userState === 'cashed_out') {
+        return (
+          <button className="game-btn" disabled style={{ background: 'rgba(0, 255, 100, 0.2)', color: '#00ff64' }}>
+            Sacado com Sucesso!
+          </button>
+        );
+      }
+      return (
+        <button className="game-btn" disabled style={{ background: '#333', color: '#999' }}>
+          Aguarde a próxima rodada
+        </button>
+      );
+    }
+
+    return (
+      <button className="game-btn" disabled style={{ background: '#333', color: '#999' }}>
+        Aguarde...
+      </button>
+    );
   };
 
   return (
@@ -77,7 +134,7 @@ const CrashGame = () => {
           transition={{ repeat: isPlaying ? Infinity : 0, duration: 0.6 }}
           translate="no"
         >
-          {multiplier.toFixed(2)}x
+          {phase === 'WAITING' ? countdown.toFixed(1) + 's' : multiplier.toFixed(2) + 'x'}
         </motion.div>
 
         <AnimatePresence>
@@ -100,9 +157,9 @@ const CrashGame = () => {
               AO VIVO
             </motion.div>
           )}
-          {!isPlaying && !hasCrashed && (
+          {phase === 'WAITING' && (
             <div className="crash-status-text waiting">
-              Faca sua aposta
+              Iniciando em breve...
             </div>
           )}
         </AnimatePresence>
@@ -118,29 +175,13 @@ const CrashGame = () => {
               className="bet-input"
               value={betAmount}
               onChange={e => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))}
-              disabled={isPlaying}
+              disabled={phase !== 'WAITING' || userState !== 'idle'}
               placeholder="Ex: 10"
               aria-label="Valor da Aposta"
             />
           </div>
 
-          {!isPlaying ? (
-            <button
-              className="game-btn game-btn-primary"
-              onClick={startGame}
-              aria-label="Iniciar Jogo"
-            >
-              Apostar
-            </button>
-          ) : (
-            <button
-              className="game-btn game-btn-gold"
-              onClick={cashOut}
-              aria-label="Sacar Dinheiro"
-            >
-              Sacar {formatBRL(betAmount * multiplier)}
-            </button>
-          )}
+          {renderBetButton()}
         </div>
 
         <div className="crash-players-panel">
