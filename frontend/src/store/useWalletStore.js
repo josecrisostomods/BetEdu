@@ -88,7 +88,7 @@ const useWalletStore = create((set, get) => ({
 
     // Atualiza saldo no Supabase
     if (userId) {
-      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).catch(console.error);
+      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).then(({ error }) => { if(error) console.error(error); });
       supabase.from('bets_history').insert({
         user_id: userId,
         game_type: gameKey,
@@ -97,12 +97,12 @@ const useWalletStore = create((set, get) => ({
         multiplier: 1.0,
         pnl: -numAmount,
         balance_after: newBalance,
-      }).catch(console.error);
+      }).then(({ error }) => { if(error) console.error(error); });
       supabase.from('balance_history').insert({
         user_id: userId,
         balance: newBalance,
         game_type: gameKey,
-      }).catch(console.error);
+      }).then(({ error }) => { if(error) console.error(error); });
     }
 
     set((state) => {
@@ -134,7 +134,7 @@ const useWalletStore = create((set, get) => ({
     const newBalance = balance + numAmount;
 
     if (userId) {
-      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).catch(console.error);
+      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).then(({ error }) => { if(error) console.error(error); });
       // Atualiza a última aposta deste jogo para WIN
       supabase
         .from('bets_history')
@@ -143,7 +143,11 @@ const useWalletStore = create((set, get) => ({
         .eq('game_type', gameKey)
         .order('created_at', { ascending: false })
         .limit(1)
-        .then(({ data }) => {
+        .then(({ data, error }) => {
+          if (error) {
+            console.error(error);
+            return;
+          }
           if (data?.[0]) {
             const betAmount = Number(data[0].bet_amount);
             const pnl = numAmount - betAmount;
@@ -152,15 +156,14 @@ const useWalletStore = create((set, get) => ({
               multiplier: parseFloat((numAmount / betAmount).toFixed(2)),
               pnl: pnl,
               balance_after: newBalance,
-            }).eq('id', data[0].id).catch(console.error);
+            }).eq('id', data[0].id).then(({ error: updateError }) => { if(updateError) console.error(updateError); });
           }
-        })
-        .catch(console.error);
+        });
       supabase.from('balance_history').insert({
         user_id: userId,
         balance: newBalance,
         game_type: gameKey,
-      }).catch(console.error);
+      }).then(({ error }) => { if(error) console.error(error); });
     }
 
     set((state) => {
