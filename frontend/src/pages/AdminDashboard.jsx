@@ -62,8 +62,14 @@ const AdminDashboard = () => {
 
   // ─── KPIs ───
   const totalUsers = allUsers.length;
-  const positiveUsers = allUsers.filter(u => Number(u.balance) >= Number(u.initial_balance));
-  const negativeUsers = allUsers.filter(u => Number(u.balance) < Number(u.initial_balance));
+  const positiveUsers = allUsers.filter(u => {
+    const uBets = allBets.filter(b => b.user_id === u.id);
+    return uBets.reduce((acc, b) => acc + Number(b.pnl || 0), 0) >= 0;
+  });
+  const negativeUsers = allUsers.filter(u => {
+    const uBets = allBets.filter(b => b.user_id === u.id);
+    return uBets.reduce((acc, b) => acc + Number(b.pnl || 0), 0) < 0;
+  });
   const avgBalance = totalUsers > 0
     ? allUsers.reduce((s, u) => s + Number(u.balance), 0) / totalUsers
     : 0;
@@ -264,7 +270,7 @@ const AdminDashboard = () => {
               {allUsers.map(user => {
                 const userBets = getUserBets(user.id);
                 const userTriggers = getUserTriggers(user.id);
-                const pnl = Number(user.balance) - Number(user.initial_balance);
+                const pnl = userBets.reduce((acc, b) => acc + Number(b.pnl || 0), 0);
                 const isExpanded = expandedUser === user.id;
 
                 return (
