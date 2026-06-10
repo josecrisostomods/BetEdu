@@ -186,14 +186,25 @@ const useWalletStore = create((set, get) => ({
 
   // ─── GOD MODE: altera saldo ───
   setExactBalance: (newAmount) => {
-    const { userId } = get();
-    const numAmount = Number(newAmount);
+    const { userId, balanceHistory } = get();
+    const numAmount = Number(newAmount) || 0;
+    
     if (userId) {
       supabase.from('profiles').update({ balance: numAmount }).eq('id', userId).catch(console.error);
+      supabase.from('balance_history').insert({
+        user_id: userId,
+        balance: numAmount,
+        game_type: 'MANUAL_EDIT',
+      }).catch(console.error);
     }
+    
     set({
       balance: numAmount,
       lastChange: 0,
+      balanceHistory: [
+        ...balanceHistory,
+        { label: `#${balanceHistory.length}`, saldo: numAmount, game: 'MANUAL_EDIT' },
+      ],
     });
   },
 
