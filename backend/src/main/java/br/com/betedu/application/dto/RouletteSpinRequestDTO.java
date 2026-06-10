@@ -24,7 +24,7 @@ public record RouletteSpinRequestDTO(
     @DecimalMin(value = "0.01", message = "Aposta mínima é R$ 0,01")
     BigDecimal betAmount,
 
-    @NotBlank(message = "Cor apostada é obrigatória (RED, BLACK ou GREEN)")
-    String selectedColor
+    @NotBlank(message = "Aposta é obrigatória (ex: RED, BLACK, GREEN, 1-12, ou número 0-36)")
+    String selectedBet
 
 ) {}

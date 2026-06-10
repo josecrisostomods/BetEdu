@@ -41,7 +41,10 @@ export const useBlackjackLogic = () => {
   }, []);
 
   const startGame = useCallback(() => {
-    if (betAmount <= 0) return;
+    if (betAmount <= 0 || showTriggerIntervention || showHotHandIntervention) return;
+
+    const { balance } = useWalletStore.getState();
+    if (betAmount > balance) return;
 
     // Gatilho Martingale: detecta se usuário dobrou após perda
     if (lastResult === 'LOSS' && betAmount >= lastBet * 2) {

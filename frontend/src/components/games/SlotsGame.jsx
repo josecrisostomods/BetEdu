@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSlotsLogic } from '../../hooks/useSlotsLogic';
+import GameTutorial from '../GameTutorial';
 
 const PAYTABLE_DISPLAY = [
   { symbol: '7️⃣', name: 'Sete', mult: '50x' },
@@ -28,8 +29,9 @@ const SlotsGame = () => {
     <div className="slots-game">
       {/* Machine */}
       <div className="slots-machine">
-        <div className="slots-machine-label">
-          ★ Caça-Níqueis ★
+        <div className="slots-machine-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>★ Caça-Níqueis ★</span>
+          <GameTutorial gameId="slots" />
         </div>
 
         <div className="slots-reels-container">

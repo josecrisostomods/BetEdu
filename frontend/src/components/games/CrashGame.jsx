@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock3, Rocket, TrendingUp, Users } from 'lucide-react';
 import { useCrashLogic } from '../../hooks/useCrashLogic';
+import GameTutorial from '../GameTutorial';
 
 const formatBRL = (value) => `R$ ${Number(value).toFixed(2)}`;
 
@@ -37,6 +38,13 @@ const CrashGame = () => {
 
   return (
     <div className="crash-game">
+      <div className="game-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="game-title-icon">🚀</span>
+          <span className="text-neon-green" style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Crash (Foguetinho)</span>
+        </div>
+        <GameTutorial gameId="crash" />
+      </div>
       <div className="crash-screen">
         <div className="crash-rocket-container">
           {isPlaying && (

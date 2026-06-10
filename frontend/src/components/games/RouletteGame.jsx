@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouletteLogic } from '../../hooks/useRouletteLogic';
+import GameTutorial from '../GameTutorial';
 
 const isRed = (num) => [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(num);
 
@@ -11,8 +12,8 @@ const RouletteGame = () => {
     resultColor,
     betAmount,
     setBetAmount,
-    selectedColor,
-    setSelectedColor,
+    selectedBet,
+    setSelectedBet,
     showTriggerIntervention,
     showIllusionControlIntervention,
     spin,
@@ -39,9 +40,12 @@ const RouletteGame = () => {
       <div className="roulette-top-section">
         {/* Wheel Panel */}
         <div className="roulette-wheel-panel">
-          <div className="game-title">
-            <span className="game-title-icon">🎰</span>
-            <span className="text-neon-green">Roleta Européia</span>
+          <div className="game-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div>
+              <span className="game-title-icon">🎰</span>
+              <span className="text-neon-green">Roleta Européia</span>
+            </div>
+            <GameTutorial gameId="roulette" />
           </div>
 
           <div className="roulette-wheel-wrapper">
@@ -79,34 +83,64 @@ const RouletteGame = () => {
 
         {/* Betting Board Panel */}
         <div className="roulette-board-panel">
-          <div className="game-label">Escolha sua cor</div>
-          <div className="roulette-color-btns">
+          <div className="game-label">Apostas Externas (2x a 3x)</div>
+          <div className="roulette-color-btns" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button
-              className={`roulette-color-btn red ${selectedColor === 'RED' ? 'selected' : ''}`}
-              onClick={() => setSelectedColor('RED')}
+              className={`roulette-color-btn red ${selectedBet === 'RED' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('RED')}
             >
-              Vermelho
+              Vermelho (2x)
             </button>
             <button
-              className={`roulette-color-btn green ${selectedColor === 'GREEN' ? 'selected' : ''}`}
-              onClick={() => setSelectedColor('GREEN')}
+              className={`roulette-color-btn black ${selectedBet === 'BLACK' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('BLACK')}
             >
-              Zero
+              Preto (2x)
             </button>
             <button
-              className={`roulette-color-btn black ${selectedColor === 'BLACK' ? 'selected' : ''}`}
-              onClick={() => setSelectedColor('BLACK')}
+              className={`roulette-color-btn ${selectedBet === '1-18' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('1-18')}
+              style={{ background: '#333' }}
             >
-              Preto
+              1 a 18 (2x)
+            </button>
+            <button
+              className={`roulette-color-btn ${selectedBet === '19-36' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('19-36')}
+              style={{ background: '#333' }}
+            >
+              19 a 36 (2x)
+            </button>
+            <button
+              className={`roulette-color-btn ${selectedBet === '1-12' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('1-12')}
+              style={{ background: '#444' }}
+            >
+              1ª Dúzia (3x)
+            </button>
+            <button
+              className={`roulette-color-btn ${selectedBet === '13-24' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('13-24')}
+              style={{ background: '#444' }}
+            >
+              2ª Dúzia (3x)
+            </button>
+            <button
+              className={`roulette-color-btn ${selectedBet === '25-36' ? 'selected' : ''}`}
+              onClick={() => setSelectedBet('25-36')}
+              style={{ background: '#444' }}
+            >
+              3ª Dúzia (3x)
             </button>
           </div>
 
-          <div className="game-label" style={{ marginTop: 16 }}>Tapete de Apostas</div>
+          <div className="game-label" style={{ marginTop: 16 }}>Tapete de Apostas (Pagamento 36x para número exato)</div>
           <div className="roulette-grid-wrapper">
             <div className="roulette-grid">
               <div
-                className={`grid-cell green ${selectedColor === 'GREEN' ? 'selected' : ''}`}
-                onClick={() => setSelectedColor('GREEN')}
+                className={`grid-cell green ${selectedBet === 0 ? 'selected' : ''}`}
+                onClick={() => setSelectedBet(0)}
+                title="Apostar no Zero"
               >
                 0
               </div>
@@ -115,9 +149,9 @@ const RouletteGame = () => {
                 return (
                   <div
                     key={num}
-                    className={`grid-cell ${colorClass} ${selectedColor === (isRed(num) ? 'RED' : 'BLACK') ? 'selected' : ''}`}
-                    onClick={() => setSelectedColor(isRed(num) ? 'RED' : 'BLACK')}
-                    title={`Apostar no ${isRed(num) ? 'Vermelho' : 'Preto'}`}
+                    className={`grid-cell ${colorClass} ${selectedBet === num ? 'selected' : ''}`}
+                    onClick={() => setSelectedBet(num)}
+                    title={`Apostar no número ${num}`}
                   >
                     {num}
                   </div>
@@ -165,8 +199,8 @@ const RouletteGame = () => {
                 💡 Alerta Psicológico: Falácia do Jogador
               </div>
               <div className="edu-alert-body">
-                Você errou a cor várias vezes seguidas. Talvez pense: <em>"Agora a outra cor TEM que sair, já demorou muito!"</em>.
-                Isso é a <strong>Falácia do Jogador</strong>. A roleta não tem memória. A chance da bolinha cair no vermelho ou no preto continua sendo exatamente a mesma a cada giro (aprox. 48.6%), independente do que aconteceu antes. E lembre-se: o zero verde (que você viu no tapete aliás) é a Vantagem Matemática (House Edge) invisível que quebra sua probabilidade de longo prazo.
+                Você errou a aposta várias vezes seguidas. Talvez pense: <em>"Agora TEM que sair, já demorou muito!"</em>.
+                Isso é a <strong>Falácia do Jogador</strong>. A roleta não tem memória. As chances continuam sendo exatamente as mesmas a cada giro, independente do que aconteceu antes. E lembre-se: o zero verde (que você viu no tapete aliás) é a Vantagem Matemática (House Edge) invisível que quebra sua probabilidade de longo prazo.
               </div>
               <button className="edu-alert-btn danger" onClick={closeIntervention}>
                 Compreendi o Viés
@@ -182,8 +216,8 @@ const RouletteGame = () => {
                 🎯 Alerta Psicológico: Ilusão de Controle
               </div>
               <div className="edu-alert-body">
-                Você mudou sua aposta e cor várias vezes antes de girar a roleta.
-                Isso é a <strong>Ilusão de Controle</strong>: a crença de que você pode influenciar ou prever um resultado que é puramente aleatório e determinado por software (RNG). Trocar de cor de última hora não altera a probabilidade real de ganhar.
+                Você mudou sua aposta várias vezes antes de girar a roleta.
+                Isso é a <strong>Ilusão de Controle</strong>: a crença de que você pode influenciar ou prever um resultado que é puramente aleatório e determinado por software (RNG). Trocar de aposta de última hora não altera a probabilidade real de ganhar.
               </div>
               <button className="edu-alert-btn warning" onClick={closeIntervention}>
                 Compreendi o Viés

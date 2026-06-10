@@ -40,6 +40,9 @@ const createOfflineQuery = (tableName) => {
       const data = tableName === 'profiles' ? [demoProfile] : tableData[tableName] || [];
       return Promise.resolve({ data, error: null }).then(resolve, reject);
     },
+    catch(reject) {
+      return Promise.resolve({ data: null, error: null }).catch(reject);
+    },
   };
 
   return query;

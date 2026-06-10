@@ -118,7 +118,10 @@ export const useCrashLogic = () => {
   }, []);
 
   const startGame = useCallback(() => {
-    if (playingRef.current) return;
+    if (playingRef.current || showTriggerIntervention) return;
+
+    const { balance } = useWalletStore.getState();
+    if (betAmount <= 0 || betAmount > balance) return;
 
     // Padrao de mercado para jogos crash populares: RTP perto de 97%.
     const target = crashPoint(0.03, 25.0);
@@ -156,7 +159,9 @@ export const useCrashLogic = () => {
           ));
 
           if (targetRef.current > 1.2 && hadCashout && profile?.id) {
-            setShowTriggerIntervention(true);
+            setTimeout(() => {
+              setShowTriggerIntervention(true);
+            }, 1200);
             recordTrigger('FOMO', 'CRASH', 'Viu apostadores ficticios sacando antes do crash e recebeu alerta de prova social', profile.id);
           }
 

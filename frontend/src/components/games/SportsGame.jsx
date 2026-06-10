@@ -1,62 +1,88 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSportsLogic } from '../../hooks/useSportsLogic';
+import GameTutorial from '../GameTutorial';
 
-const TEAM_COLORS = {
-  'Flamengo': { bg: 'linear-gradient(135deg, #c62828, #8b0000)', text: '#fff' },
-  'Palmeiras': { bg: 'linear-gradient(135deg, #2e7d32, #1b5e20)', text: '#fff' },
-};
+  const TEAM_COLORS = {
+    'Flamengo': { bg: 'linear-gradient(135deg, #c62828, #8b0000)', text: '#fff' },
+    'Palmeiras': { bg: 'linear-gradient(135deg, #2e7d32, #1b5e20)', text: '#fff' },
+    'Lakers': { bg: 'linear-gradient(135deg, #fdb927, #552583)', text: '#fff' },
+    'Warriors': { bg: 'linear-gradient(135deg, #1d428a, #ffc72c)', text: '#fff' },
+    'LOUD': { bg: 'linear-gradient(135deg, #00ff00, #008000)', text: '#fff' },
+    'paiN Gaming': { bg: 'linear-gradient(135deg, #ff0000, #800000)', text: '#fff' },
+  };
 
-const SportsGame = () => {
-  const {
-    matchData,
-    betSlip,
-    betAmount,
-    setBetAmount,
-    isProcessing,
-    matchResult,
-    showOverroundAlert,
-    addToBetSlip,
-    placeBet,
-    closeAlert,
-    clearBetSlip
-  } = useSportsLogic();
+  const SportsGame = () => {
+    const {
+      MATCHES,
+      selectedMatchId,
+      setSelectedMatchId,
+      activeMatch,
+      betSlip,
+      betAmount,
+      setBetAmount,
+      isProcessing,
+      matchResult,
+      showOverroundAlert,
+      addToBetSlip,
+      placeBet,
+      closeAlert,
+      clearBetSlip
+    } = useSportsLogic();
 
-  return (
-    <div className="sports-game">
-      {/* Match & Markets Panel */}
-      <div className="sports-match-panel">
-        {/* Match Header */}
-        <div className="sports-match-header">
-          <div className="sports-team">
-            <div
-              className="sports-team-badge"
-              style={{ background: TEAM_COLORS[matchData.teamA]?.bg }}
-            >
-              {matchData.teamA.substring(0, 3).toUpperCase()}
-            </div>
-            <div className="sports-team-name">{matchData.teamA}</div>
+    return (
+      <div className="sports-game">
+        <div className="sports-match-panel">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+            <h2 style={{ margin: 0, color: 'var(--neon-green)' }}>Apostas Esportivas</h2>
+            <GameTutorial gameId="sports" />
           </div>
 
-          <div className="sports-vs">VS</div>
-
-          <div className="sports-team">
-            <div
-              className="sports-team-badge"
-              style={{ background: TEAM_COLORS[matchData.teamB]?.bg }}
-            >
-              {matchData.teamB.substring(0, 3).toUpperCase()}
-            </div>
-            <div className="sports-team-name">{matchData.teamB}</div>
+          {/* Match Selector */}
+          <div className="sports-match-selector" style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
+            {MATCHES.map(m => (
+              <button
+                key={m.id}
+                className={`roulette-color-btn ${selectedMatchId === m.id ? 'selected' : ''}`}
+                onClick={() => setSelectedMatchId(m.id)}
+                style={{ padding: '8px 16px', fontSize: '0.9rem', borderRadius: '4px' }}
+              >
+                {m.sport}: {m.teamA} x {m.teamB}
+              </button>
+            ))}
           </div>
-        </div>
 
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <span className="sports-league-tag">⚽ Série A — Brasileirão</span>
-        </div>
+          {/* Match Header */}
+          <div className="sports-match-header">
+            <div className="sports-team">
+              <div
+                className="sports-team-badge"
+                style={{ background: TEAM_COLORS[activeMatch.teamA]?.bg || '#333' }}
+              >
+                {activeMatch.teamA.substring(0, 3).toUpperCase()}
+              </div>
+              <div className="sports-team-name">{activeMatch.teamA}</div>
+            </div>
 
-        {/* Markets */}
-        {Object.entries(matchData.markets).map(([marketKey, market]) => (
+            <div className="sports-vs">VS</div>
+
+            <div className="sports-team">
+              <div
+                className="sports-team-badge"
+                style={{ background: TEAM_COLORS[activeMatch.teamB]?.bg || '#333' }}
+              >
+                {activeMatch.teamB.substring(0, 3).toUpperCase()}
+              </div>
+              <div className="sports-team-name">{activeMatch.teamB}</div>
+            </div>
+          </div>
+
+          <div style={{ textAlign: 'center', marginBottom: 24 }}>
+            <span className="sports-league-tag">🏆 {activeMatch.sport}</span>
+          </div>
+
+          {/* Markets */}
+          {Object.entries(activeMatch.markets).map(([marketKey, market]) => (
           <div key={marketKey} className="sports-market">
             <div className="sports-market-title">{market.title}</div>
             <div className="sports-odds-row">

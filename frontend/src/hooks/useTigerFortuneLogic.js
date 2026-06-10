@@ -146,7 +146,10 @@ export const useTigerFortuneLogic = () => {
   );
 
   const spin = useCallback(() => {
-    if (isSpinning || betAmount <= 0) return;
+    if (isSpinning || betAmount <= 0 || showVolatilityAlert) return;
+
+    const { balance } = useWalletStore.getState();
+    if (betAmount > balance) return;
 
     recordBet(betAmount, 'TIGER_FORTUNE');
     setIsSpinning(true);
@@ -195,13 +198,15 @@ export const useTigerFortuneLogic = () => {
 
       setLossStreak((current) => {
         const nextLossStreak = current + 1;
-        if (nextLossStreak >= 3) setShowVolatilityAlert(true);
+        if (nextLossStreak >= 3) {
+          setTimeout(() => setShowVolatilityAlert(true), 800);
+        }
         return nextLossStreak;
       });
 
       if (isNearMiss) {
         setNearMissCount((current) => current + 1);
-        setShowVolatilityAlert(true);
+        setTimeout(() => setShowVolatilityAlert(true), 800);
         setResultMessage('Quase formou linha. Esse e exatamente o ponto educativo.');
         setRecentRounds((current) => [
           {

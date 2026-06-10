@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, ChevronLeft, ChevronRight, HelpCircle, Lightbulb, X } from 'lucide-react';
 import { GAME_TUTORIALS } from './gameTutorials';
@@ -59,13 +60,14 @@ const GameTutorial = ({ gameId }) => {
         <span>Como jogar</span>
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
+      {isOpen && typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
           <motion.div
             className="modal-overlay tutorial-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            style={{ zIndex: 9999 }}
           >
             <motion.div
               className="tutorial-modal"
@@ -127,14 +129,15 @@ const GameTutorial = ({ gameId }) => {
                 </button>
                 <span className="tutorial-count">{stepIndex + 1}/{totalSteps}</span>
                 <button type="button" className="btn btn-primary-custom" onClick={goNext}>
-                  {stepIndex >= totalSteps - 1 ? 'Comecar' : 'Proximo'}
+                  {stepIndex >= totalSteps - 1 ? 'Começar' : 'Próximo'}
                   {stepIndex < totalSteps - 1 && <ChevronRight size={18} />}
                 </button>
               </div>
             </motion.div>
           </motion.div>
-        )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 };

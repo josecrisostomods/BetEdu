@@ -21,7 +21,7 @@ public class RouletteController {
         SpinResult result = betProcessingService.processRouletteBet(
             request.userId(),
             request.betAmount(),
-            request.selectedColor()
+            request.selectedBet()
         );
         return ResponseEntity.ok(result);
     }

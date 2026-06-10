@@ -111,53 +111,27 @@ const useAuthStore = create((set, get) => ({
     return profile;
   },
 
-  // Login do Admin (credenciais fixas via .env)
+  // Login do Admin (sem credenciais hardcoded, usa o Supabase diretamente)
   adminLogin: async (username, password) => {
-    const adminUser = import.meta.env.VITE_ADMIN_USERNAME;
-    const adminPass = import.meta.env.VITE_ADMIN_PASSWORD;
-
-    if (username !== adminUser || password !== adminPass) {
-      throw new Error('Credenciais de administrador inválidas');
-    }
-
-    const fakeEmail = `${adminUser.toLowerCase()}@betedu.admin`;
+    const fakeEmail = `${username.toLowerCase()}@betedu.admin`;
 
     // Tenta fazer login
     const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
       email: fakeEmail,
-      password: adminPass,
+      password: password,
     });
 
-    let user;
     if (loginError) {
-      // Primeiro acesso: cria a conta admin
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email: fakeEmail,
-        password: adminPass,
-        options: {
-          data: { username: adminUser, role: 'ADMIN' },
-        },
-      });
-
-      if (signUpError) throw new Error(signUpError.message);
-      user = signUpData.user;
-
-      // Aguarda trigger criar o profile
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Garante que o role é ADMIN
-      await supabase
-        .from('profiles')
-        .update({ role: 'ADMIN' })
-        .eq('id', user.id);
-    } else {
-      user = loginData.user;
-      // Garante que o role é ADMIN
-      await supabase
-        .from('profiles')
-        .update({ role: 'ADMIN' })
-        .eq('id', user.id);
+      throw new Error('Credenciais de administrador inválidas. O Admin deve ser criado via script no servidor.');
     }
+
+    const user = loginData.user;
+    
+    // Garante que o role é ADMIN (por segurança, embora a política só deixe o admin logar se ele já tiver sido criado como admin)
+    await supabase
+      .from('profiles')
+      .update({ role: 'ADMIN' })
+      .eq('id', user.id);
 
     const { data: profile } = await supabase
       .from('profiles')

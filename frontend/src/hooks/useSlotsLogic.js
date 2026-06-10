@@ -67,7 +67,10 @@ export const useSlotsLogic = () => {
   const recordTrigger = useTriggerStore(s => s.recordTrigger);
 
   const spin = useCallback(() => {
-    if (betAmount <= 0 || isSpinning) return;
+    if (betAmount <= 0 || isSpinning || showTriggerIntervention) return;
+
+    const { balance } = useWalletStore.getState();
+    if (betAmount > balance) return;
 
     recordBet(betAmount, 'SLOTS');
     setIsSpinning(true);
@@ -85,7 +88,9 @@ export const useSlotsLogic = () => {
         setLastWinMultiplier(mult);
         recordWin(betAmount * mult, 'SLOTS');
       } else if (isNearMiss) {
-        setShowTriggerIntervention(true);
+        setTimeout(() => {
+          setShowTriggerIntervention(true);
+        }, 800);
         if (profile?.id) {
           recordTrigger('NEAR_MISS', 'SLOTS', 'Recebeu um quase-ganho com dois simbolos alinhados e uma perda completa', profile.id);
         }

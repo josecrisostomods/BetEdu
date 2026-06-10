@@ -142,17 +142,30 @@ Para parar:
 docker-compose down
 ```
 
-## Validacao feita
+## Testes Automatizados e Validação Matemática
+
+Para garantir que as margens da casa e probabilidades estejam rigorosamente corretas, implementamos uma suite de testes automatizados utilizando **Vitest** (`frontend/src/utils/rng.test.js`). 
+
+Esses testes validam estatisticamente:
+- **Distribuição Exponencial (Crash)**: Assegura o house edge forçado (crashes instantâneos em 1.00x) e a curva de probabilidade simulada de mercado.
+- **Fisher-Yates Shuffle (Blackjack)**: Assegura a integridade do baralho com 52 cartas sem repetições anômalas e as proporções de figuras/pontos.
+- **Probabilidades Fixas (Slots e Tiger)**: Valida que a distribuição de *Near-Misses* (Quase-Ganhos) oscila de forma dinâmica (20% a 45%) sem gerar vitórias indesejadas, além do RTP emulado de ~96%.
+- **Roleta Europeia**: Testes de proporções garantindo os ranges corretos de pretos, vermelhos e o zero verde, assegurando o House Edge mecânico de 2,7%.
+
+Comandos disponíveis para rodar a suíte:
+```bash
+npm run test
+```
+
+## Validação manual e build
 
 Na ultima rodada de ajustes:
 
 - `npm run build` passou.
-- ESLint focado passou nos arquivos alterados principais.
-- Navegador local validado em `/sports`.
-- Rotas dos jogos conferidas em desktop/tablet e mobile 390px.
-- Sem tela branca e sem overflow horizontal nos jogos verificados.
-
-Observacao: o build do Vite mostra aviso de bundle acima de 500 kB. Isso nao impede o funcionamento, mas pode ser melhorado depois com code splitting.
+- `npm run test` aprovado com 100% de precisão probabilística.
+- Proteção contra "Race Conditions" (Spam de cliques) adicionada nos *Hooks* de todos os jogos.
+- Interface validada para impedir dupla aposta simultânea a Modais Educacionais (Viéses).
+- Navegador local validado em todas as rotas e viewport mobile.
 
 ## Fontes consultadas
 

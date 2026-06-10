@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Gamepad2, Coins, LayoutDashboard, Rocket, CircleDashed,
@@ -11,19 +11,20 @@ import useAuthStore from './store/useAuthStore';
 import useWalletStore from './store/useWalletStore';
 import { PrivateRoute, AdminRoute } from './components/common/PrivateRoute';
 
-import UserDashboard from './components/layout/UserDashboard';
-import CrashGame from './components/games/CrashGame';
-import RouletteGame from './components/games/RouletteGame';
-import SlotsGame from './components/games/SlotsGame';
-import TigerFortuneGame from './components/games/TigerFortuneGame';
-import SportsGame from './components/games/SportsGame';
-import BlackjackGame from './components/games/BlackjackGame';
-
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminLoginPage from './pages/AdminLoginPage';
-import AdminDashboard from './pages/AdminDashboard';
-import ProfilePage from './pages/ProfilePage';
+
+const UserDashboard = lazy(() => import('./components/layout/UserDashboard'));
+const CrashGame = lazy(() => import('./components/games/CrashGame'));
+const RouletteGame = lazy(() => import('./components/games/RouletteGame'));
+const SlotsGame = lazy(() => import('./components/games/SlotsGame'));
+const TigerFortuneGame = lazy(() => import('./components/games/TigerFortuneGame'));
+const SportsGame = lazy(() => import('./components/games/SportsGame'));
+const BlackjackGame = lazy(() => import('./components/games/BlackjackGame'));
+
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
 import { useGlobalBiases } from './hooks/useGlobalBiases';
 
@@ -229,19 +230,21 @@ function App() {
 
   return (
     <Router>
-      <Routes>
-        {/* Rotas públicas */}
-        <Route path="/login" element={isLoggedIn ? <LoginPage /> : <LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/admin-login" element={<AdminLoginPage />} />
+      <Suspense fallback={<div className="d-flex justify-content-center align-items-center" style={{height: '100vh', background: 'var(--bg-dark)'}}><span className="auth-spinner" style={{width: 48, height: 48}}></span></div>}>
+        <Routes>
+          {/* Rotas públicas */}
+          <Route path="/login" element={isLoggedIn ? <Navigate to="/" replace /> : <LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/admin-login" element={<AdminLoginPage />} />
 
-        {/* Rotas protegidas */}
-        <Route path="/*" element={
-          <PrivateRoute>
-            <AppLayout />
-          </PrivateRoute>
-        } />
-      </Routes>
+          {/* Rotas protegidas */}
+          <Route path="/*" element={
+            <PrivateRoute>
+              <AppLayout />
+            </PrivateRoute>
+          } />
+        </Routes>
+      </Suspense>
       <Toaster position="bottom-right" />
     </Router>
   );

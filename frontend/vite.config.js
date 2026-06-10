@@ -8,5 +8,16 @@ export default defineConfig({
     watch: {
       usePolling: true
     }
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom', 'framer-motion', 'lucide-react'],
+          supabase: ['@supabase/supabase-js'],
+          charts: ['recharts']
+        }
+      }
+    }
   }
 })

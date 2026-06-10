@@ -52,6 +52,19 @@ CREATE INDEX IF NOT EXISTS idx_triggers_user ON triggers_log(user_id);
 CREATE INDEX IF NOT EXISTS idx_balance_hist_user ON balance_history(user_id);
 
 -- ============================================================
+-- Função auxiliar para checar admin sem recursão de RLS
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1 FROM profiles
+    WHERE id = auth.uid() AND role = 'ADMIN'
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- ============================================================
 -- Row Level Security (RLS)
 -- ============================================================
 
@@ -60,7 +73,7 @@ ALTER TABLE bets_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE triggers_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE balance_history ENABLE ROW LEVEL SECURITY;
 
--- profiles: usuário vê e atualiza a si mesmo
+-- ─── profiles ───
 CREATE POLICY "Users can view own profile"
   ON profiles FOR SELECT
   USING (auth.uid() = id);
@@ -73,21 +86,15 @@ CREATE POLICY "Users can insert own profile"
   ON profiles FOR INSERT
   WITH CHECK (auth.uid() = id);
 
--- Admin vê todos os profiles
 CREATE POLICY "Admin can view all profiles"
   ON profiles FOR SELECT
-  USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'ADMIN')
-  );
+  USING (public.is_admin());
 
--- Admin pode atualizar todos os profiles (resetar saldo etc)
 CREATE POLICY "Admin can update all profiles"
   ON profiles FOR UPDATE
-  USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'ADMIN')
-  );
+  USING (public.is_admin());
 
--- bets_history: usuário vê suas apostas, admin vê tudo
+-- ─── bets_history ───
 CREATE POLICY "Users see own bets"
   ON bets_history FOR SELECT
   USING (auth.uid() = user_id);
@@ -96,13 +103,20 @@ CREATE POLICY "Users insert own bets"
   ON bets_history FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+-- Permite ao usuário atualizar suas próprias apostas (LOSS → WIN no recordWin)
+CREATE POLICY "Users update own bets"
+  ON bets_history FOR UPDATE
+  USING (auth.uid() = user_id);
+
 CREATE POLICY "Admin sees all bets"
   ON bets_history FOR SELECT
-  USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'ADMIN')
-  );
+  USING (public.is_admin());
 
--- triggers_log: usuário vê seus gatilhos, admin vê tudo
+CREATE POLICY "Admin deletes bets"
+  ON bets_history FOR DELETE
+  USING (public.is_admin());
+
+-- ─── triggers_log ───
 CREATE POLICY "Users see own triggers"
   ON triggers_log FOR SELECT
   USING (auth.uid() = user_id);
@@ -113,11 +127,13 @@ CREATE POLICY "Users insert own triggers"
 
 CREATE POLICY "Admin sees all triggers"
   ON triggers_log FOR SELECT
-  USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'ADMIN')
-  );
+  USING (public.is_admin());
 
--- balance_history: usuário vê seu histórico, admin vê tudo
+CREATE POLICY "Admin deletes triggers"
+  ON triggers_log FOR DELETE
+  USING (public.is_admin());
+
+-- ─── balance_history ───
 CREATE POLICY "Users see own balance history"
   ON balance_history FOR SELECT
   USING (auth.uid() = user_id);
@@ -128,9 +144,16 @@ CREATE POLICY "Users insert own balance history"
 
 CREATE POLICY "Admin sees all balance history"
   ON balance_history FOR SELECT
-  USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'ADMIN')
-  );
+  USING (public.is_admin());
+
+CREATE POLICY "Admin deletes balance history"
+  ON balance_history FOR DELETE
+  USING (public.is_admin());
+
+-- Admin pode inserir em balance_history (após reset)
+CREATE POLICY "Admin inserts balance history"
+  ON balance_history FOR INSERT
+  WITH CHECK (public.is_admin());
 
 -- ============================================================
 -- Trigger: cria profile automaticamente ao registrar

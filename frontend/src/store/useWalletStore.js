@@ -88,7 +88,7 @@ const useWalletStore = create((set, get) => ({
 
     // Atualiza saldo no Supabase
     if (userId) {
-      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).then();
+      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).catch(console.error);
       supabase.from('bets_history').insert({
         user_id: userId,
         game_type: gameKey,
@@ -97,12 +97,12 @@ const useWalletStore = create((set, get) => ({
         multiplier: 1.0,
         pnl: -numAmount,
         balance_after: newBalance,
-      }).then();
+      }).catch(console.error);
       supabase.from('balance_history').insert({
         user_id: userId,
         balance: newBalance,
         game_type: gameKey,
-      }).then();
+      }).catch(console.error);
     }
 
     set((state) => {
@@ -134,7 +134,7 @@ const useWalletStore = create((set, get) => ({
     const newBalance = balance + numAmount;
 
     if (userId) {
-      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).then();
+      supabase.from('profiles').update({ balance: newBalance }).eq('id', userId).catch(console.error);
       // Atualiza a última aposta deste jogo para WIN
       supabase
         .from('bets_history')
@@ -152,14 +152,15 @@ const useWalletStore = create((set, get) => ({
               multiplier: parseFloat((numAmount / betAmount).toFixed(2)),
               pnl: pnl,
               balance_after: newBalance,
-            }).eq('id', data[0].id).then();
+            }).eq('id', data[0].id).catch(console.error);
           }
-        });
+        })
+        .catch(console.error);
       supabase.from('balance_history').insert({
         user_id: userId,
         balance: newBalance,
         game_type: gameKey,
-      }).then();
+      }).catch(console.error);
     }
 
     set((state) => {
@@ -188,7 +189,7 @@ const useWalletStore = create((set, get) => ({
     const { userId } = get();
     const numAmount = Number(newAmount);
     if (userId) {
-      supabase.from('profiles').update({ balance: numAmount }).eq('id', userId).then();
+      supabase.from('profiles').update({ balance: numAmount }).eq('id', userId).catch(console.error);
     }
     set({
       balance: numAmount,

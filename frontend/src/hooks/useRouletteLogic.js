@@ -11,7 +11,7 @@ export const useRouletteLogic = () => {
   const [spinHistory, setSpinHistory] = useState([]);
   
   const [betAmount, setBetAmountState] = useState(10);
-  const [selectedColor, setSelectedColorState] = useState('RED');
+  const [selectedBet, setSelectedBetState] = useState('RED'); // Pode ser 'RED', 'BLACK', '1-12', 0-36, etc.
   
   const [consecutiveLosses, setConsecutiveLosses] = useState(0);
   const [showTriggerIntervention, setShowTriggerIntervention] = useState(false);
@@ -21,34 +21,34 @@ export const useRouletteLogic = () => {
   const { profile } = useAuthStore();
   const recordTrigger = useTriggerStore(s => s.recordTrigger);
 
-  // Tracker for Illusion of Control
   const changesCountRef = useRef(0);
 
-  // Setters customizados para rastrear mudanças antes de girar
   const setBetAmount = useCallback((amount) => {
     setBetAmountState(amount);
     changesCountRef.current += 1;
   }, []);
 
-  const setSelectedColor = useCallback((color) => {
-    setSelectedColorState(color);
+  const setSelectedBet = useCallback((bet) => {
+    setSelectedBetState(bet);
     changesCountRef.current += 1;
   }, []);
 
   const spin = useCallback(() => {
-    if (betAmount <= 0 || isSpinning) return;
+    if (betAmount <= 0 || isSpinning || showTriggerIntervention || showIllusionControlIntervention) return;
 
-    // Gatilho: Ilusão de Controle (se o usuário ficou trocando muitas vezes)
-    if (changesCountRef.current >= 4) {
+    if (changesCountRef.current >= 6) {
       setShowIllusionControlIntervention(true);
       if (profile?.id) {
-        recordTrigger('ILLUSION_OF_CONTROL', 'ROULETTE', 'Mudou a aposta ou cor mais de 3 vezes antes de girar a roleta', profile.id);
+        recordTrigger('ILLUSION_OF_CONTROL', 'ROULETTE', 'Mudou a aposta muitas vezes antes de girar', profile.id);
       }
-      changesCountRef.current = 0; // Reset
-      return; // Interrompe o giro para mostrar o alerta primeiro
+      changesCountRef.current = 0;
+      return;
     }
 
-    changesCountRef.current = 0; // Reset
+    changesCountRef.current = 0;
+
+    const { balance } = useWalletStore.getState();
+    if (betAmount > balance) return;
 
     recordBet(betAmount, 'ROULETTE');
     setIsSpinning(true);
@@ -65,23 +65,49 @@ export const useRouletteLogic = () => {
       setSpinHistory(prev => [{ number, color }, ...prev].slice(0, 10));
       setIsSpinning(false);
 
-      if (color === selectedColor) {
-        recordWin(betAmount * 2, 'ROULETTE');
+      let isWin = false;
+      let payoutMultiplier = 0;
+
+      if (typeof selectedBet === 'number') {
+        isWin = (number === selectedBet);
+        payoutMultiplier = 36;
+      } else if (selectedBet === 'RED' || selectedBet === 'BLACK') {
+        isWin = (color === selectedBet);
+        payoutMultiplier = 2;
+      } else if (selectedBet === '1-12') {
+        isWin = (number >= 1 && number <= 12);
+        payoutMultiplier = 3;
+      } else if (selectedBet === '13-24') {
+        isWin = (number >= 13 && number <= 24);
+        payoutMultiplier = 3;
+      } else if (selectedBet === '25-36') {
+        isWin = (number >= 25 && number <= 36);
+        payoutMultiplier = 3;
+      } else if (selectedBet === '1-18') {
+        isWin = (number >= 1 && number <= 18);
+        payoutMultiplier = 2;
+      } else if (selectedBet === '19-36') {
+        isWin = (number >= 19 && number <= 36);
+        payoutMultiplier = 2;
+      }
+
+      if (isWin) {
+        recordWin(betAmount * payoutMultiplier, 'ROULETTE');
         setConsecutiveLosses(0);
       } else {
         const newLosses = consecutiveLosses + 1;
         setConsecutiveLosses(newLosses);
 
-        if (newLosses >= 3) {
-          setShowTriggerIntervention(true);
+        if (newLosses >= 4) {
+          setTimeout(() => setShowTriggerIntervention(true), 1000);
           setConsecutiveLosses(0);
           if (profile?.id) {
-            recordTrigger('GAMBLERS_FALLACY', 'ROULETTE', 'Acumulou 3 perdas seguidas apostando em cores', profile.id);
+            recordTrigger('GAMBLERS_FALLACY', 'ROULETTE', 'Acumulou 4 perdas seguidas apostando na roleta', profile.id);
           }
         }
       }
     }, 2500);
-  }, [betAmount, isSpinning, selectedColor, consecutiveLosses, recordBet, recordWin, profile, recordTrigger]);
+  }, [betAmount, isSpinning, selectedBet, consecutiveLosses, recordBet, recordWin, profile, recordTrigger]);
 
   const closeIntervention = useCallback(() => {
     setShowTriggerIntervention(false);
@@ -90,7 +116,7 @@ export const useRouletteLogic = () => {
 
   return {
     isSpinning, resultNumber, resultColor, betAmount, setBetAmount,
-    selectedColor, setSelectedColor, spinHistory, showTriggerIntervention,
+    selectedBet, setSelectedBet, spinHistory, showTriggerIntervention,
     showIllusionControlIntervention, spin, closeIntervention,
   };
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBlackjackLogic } from '../../hooks/useBlackjackLogic';
+import GameTutorial from '../GameTutorial';
 
 // Map numeric values to display labels
 const CARD_DISPLAY = {
@@ -40,8 +41,10 @@ const CardComponent = ({ value, index, hidden = false }) => {
       transition={{ duration: 0.4, delay: index * 0.1 }}
     >
       <span className="bj-card-value">{displayValue}</span>
-      <span className="bj-card-suit">{suit}</span>
+      <span className="bj-card-suit-small">{suit}</span>
+      <div className="bj-card-center-suit">{suit}</div>
       <span className="bj-card-value-br">{displayValue}</span>
+      <span className="bj-card-suit-br">{suit}</span>
     </motion.div>
   );
 };
@@ -65,6 +68,10 @@ const BlackjackGame = () => {
 
   return (
     <div className="blackjack-game">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <h2 style={{ margin: 0, color: 'var(--neon-green)' }}>Blackjack</h2>
+        <GameTutorial gameId="blackjack" />
+      </div>
       {/* Table */}
       <div className="blackjack-table">
         <div className="blackjack-table-pattern" />
