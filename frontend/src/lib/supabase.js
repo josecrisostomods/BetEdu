@@ -16,28 +16,38 @@ const demoProfile = {
   initial_balance: 1000,
 };
 
+const tableData = {
+  profiles: [demoProfile],
+  balance_history: [{ balance: 1000, game_type: 'DEMO' }],
+  bets_history: [],
+  triggers_log: [],
+};
+
 const createOfflineQuery = (tableName) => {
-  const tableData = {
-    profiles: tableName === 'profiles' ? demoProfile : null,
-    balance_history: tableName === 'balance_history' ? [{ balance: 1000, game_type: 'DEMO' }] : [],
-    bets_history: [],
-    triggers_log: [],
-  };
+  let pendingInsert = null;
 
   const query = {
     select() { return this; },
     update() { return this; },
-    insert() { return this; },
+    insert(data) { 
+      pendingInsert = Array.isArray(data) ? data : [data];
+      return this; 
+    },
     delete() { return this; },
     eq() { return this; },
     neq() { return this; },
     order() { return this; },
     limit() { return this; },
     single() {
-      return Promise.resolve({ data: tableData.profiles, error: null });
+      return Promise.resolve({ data: tableData.profiles[0], error: null });
     },
     then(resolve, reject) {
-      const data = tableName === 'profiles' ? [demoProfile] : tableData[tableName] || [];
+      if (pendingInsert) {
+        if (!tableData[tableName]) tableData[tableName] = [];
+        tableData[tableName].push(...pendingInsert);
+        pendingInsert = null;
+      }
+      const data = tableData[tableName] || [];
       return Promise.resolve({ data, error: null }).then(resolve, reject);
     },
     catch(reject) {

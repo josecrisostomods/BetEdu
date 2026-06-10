@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Gamepad2, UserPlus, Eye, EyeOff } from 'lucide-react';
@@ -13,6 +13,16 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const register = useAuthStore(s => s.register);
+
+  const bgDots = useMemo(() => Array.from({ length: 20 }).map((_, i) => ({
+    id: i,
+    duration: 3 + Math.random() * 4,
+    delay: Math.random() * 3,
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+    width: `${4 + Math.random() * 8}px`,
+    height: `${4 + Math.random() * 8}px`,
+  })), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -133,18 +143,18 @@ const RegisterPage = () => {
       </motion.div>
 
       <div className="auth-bg-dots">
-        {Array.from({ length: 20 }).map((_, i) => (
+        {bgDots.map((dot) => (
           <motion.div
-            key={i}
+            key={dot.id}
             className="auth-bg-dot"
             initial={{ opacity: 0 }}
             animate={{ opacity: [0.1, 0.3, 0.1], y: [0, -20, 0] }}
-            transition={{ duration: 3 + Math.random() * 4, repeat: Infinity, delay: Math.random() * 3 }}
+            transition={{ duration: dot.duration, repeat: Infinity, delay: dot.delay }}
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: `${4 + Math.random() * 8}px`,
-              height: `${4 + Math.random() * 8}px`,
+              left: dot.left,
+              top: dot.top,
+              width: dot.width,
+              height: dot.height,
             }}
           />
         ))}

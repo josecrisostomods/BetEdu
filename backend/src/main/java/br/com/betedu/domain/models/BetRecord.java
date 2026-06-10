@@ -28,28 +28,25 @@ public class BetRecord {
     private UUID id;
 
     @Column(name = "user_id", nullable = false)
-    private String userId;
+    private UUID userId;
 
-    @Column(name = "game_type", nullable = false, length = 20)
+    @Column(name = "game_type", nullable = false, length = 50)
     private String gameType;
 
-    @Column(name = "bet_amount", nullable = false, precision = 14, scale = 2)
+    @Column(name = "bet_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal betAmount;
 
-    @Column(name = "payout_amount", nullable = false, precision = 14, scale = 2)
-    private BigDecimal payoutAmount;
+    @Column(name = "result", nullable = false, length = 20)
+    private String result;
 
-    @Column(name = "net_result", nullable = false, precision = 14, scale = 2)
-    private BigDecimal netResult;
+    @Column(name = "multiplier", nullable = false, precision = 10, scale = 2)
+    private BigDecimal multiplier;
 
-    @Column(name = "raw_outcome", length = 255)
-    private String rawOutcome;
+    @Column(name = "pnl", nullable = false, precision = 15, scale = 2)
+    private BigDecimal pnl;
 
-    @Column(name = "house_edge_pct")
-    private Double houseEdgePct;
-
-    @Column(name = "educational_note", columnDefinition = "TEXT")
-    private String educationalNote;
+    @Column(name = "balance_after", nullable = false, precision = 15, scale = 2)
+    private BigDecimal balanceAfter;
 
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;

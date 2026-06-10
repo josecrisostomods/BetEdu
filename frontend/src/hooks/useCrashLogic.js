@@ -90,6 +90,7 @@ export const useCrashLogic = () => {
   const multiplierRef = useRef(1.0);
   const targetRef = useRef(0);
   const userStateRef = useRef('idle');
+  const startTimeRef = useRef(0);
 
   const updateFakePlayerCashouts = useCallback((currentMult) => {
     setFakePlayers(prev => prev.map((player) => {
@@ -137,10 +138,13 @@ export const useCrashLogic = () => {
           multiplierRef.current = 1.0;
           setMultiplier(1.0);
           targetRef.current = crashPoint(0.03, 25.0);
+          startTimeRef.current = Date.now();
         }
       } else if (phaseRef.current === 'PLAYING') {
-        const step = Number((0.03 + multiplierRef.current * 0.007).toFixed(3));
-        const next = Number((multiplierRef.current + step).toFixed(2));
+        const elapsedMs = Date.now() - startTimeRef.current;
+        // Padrão de mercado (Bustabit/Aviator): Crescimento exponencial baseado em tempo
+        // multiplier = e ^ (0.00006 * tempoEmMilissegundos)
+        const next = Number(Math.pow(Math.E, 0.00006 * elapsedMs).toFixed(2));
         multiplierRef.current = next;
         
         if (next >= targetRef.current) {

@@ -3,6 +3,8 @@ package br.com.betedu.application.services;
 import br.com.betedu.domain.models.BetRecord;
 import br.com.betedu.domain.models.SpinResult;
 import br.com.betedu.infrastructure.adapters.BetRepository;
+import br.com.betedu.infrastructure.adapters.ProfileRepository;
+import br.com.betedu.domain.models.Profile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
@@ -26,6 +28,7 @@ public class BetProcessingService {
 
     private final GameMathService    gameMathService;
     private final BetRepository      betRepository;
+    private final ProfileRepository  profileRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -38,7 +41,7 @@ public class BetProcessingService {
         SpinResult result = gameMathService.processRouletteSpin(betAmount, color);
 
         // 2. Persistência
-        betRepository.save(toBetRecord(userId, result));
+        saveBetAndProfile(userId, result);
 
         // 3. Dispara evento assíncrono (Observer Pattern)
         eventPublisher.publishEvent(new BetFinishedEvent(this, userId, result));
@@ -53,7 +56,7 @@ public class BetProcessingService {
     @Transactional
     public SpinResult processSlotBet(String userId, java.math.BigDecimal betAmount) {
         SpinResult result = gameMathService.processSlotSpin(betAmount);
-        betRepository.save(toBetRecord(userId, result));
+        saveBetAndProfile(userId, result);
         eventPublisher.publishEvent(new BetFinishedEvent(this, userId, result));
         return result;
     }
@@ -62,16 +65,33 @@ public class BetProcessingService {
     // Conversão domínio → entidade JPA
     // ─────────────────────────────────────────────────────────────────────────
 
-    private BetRecord toBetRecord(String userId, SpinResult result) {
+    private void saveBetAndProfile(String userId, SpinResult result) {
+        java.util.UUID userUuid = java.util.UUID.fromString(userId);
+        Profile profile = profileRepository.findById(userUuid)
+            .orElseThrow(() -> new RuntimeException("Usuário não encontrado: " + userId));
+
+        java.math.BigDecimal newBalance = profile.getBalance().add(result.getNetResult());
+        profile.setBalance(newBalance);
+        profileRepository.save(profile);
+
+        betRepository.save(toBetRecord(userUuid, result, newBalance));
+    }
+
+    private BetRecord toBetRecord(java.util.UUID userId, SpinResult result, java.math.BigDecimal balanceAfter) {
+        String resultStr = result.isWon() ? "WIN" : (result.getNetResult().compareTo(java.math.BigDecimal.ZERO) == 0 ? "DRAW" : "LOSS");
+        java.math.BigDecimal multiplier = java.math.BigDecimal.ONE;
+        if (result.getBetAmount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+            multiplier = result.getPayoutAmount().divide(result.getBetAmount(), 2, java.math.RoundingMode.HALF_UP);
+        }
+
         return BetRecord.builder()
             .userId(userId)
             .gameType(result.getGameType())
             .betAmount(result.getBetAmount())
-            .payoutAmount(result.getPayoutAmount())
-            .netResult(result.getNetResult())
-            .rawOutcome(result.getRawOutcome())
-            .houseEdgePct(result.getHouseEdgePct())
-            .educationalNote(result.getEducationalNote())
+            .result(resultStr)
+            .multiplier(multiplier)
+            .pnl(result.getNetResult())
+            .balanceAfter(balanceAfter)
             .build();
     }
 }

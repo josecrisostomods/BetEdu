@@ -189,7 +189,7 @@ const useWalletStore = create((set, get) => ({
 
   // ─── GOD MODE: altera saldo ───
   setExactBalance: async (newAmount) => {
-    const { userId, balanceHistory } = get();
+    const { userId } = get();
     const numAmount = Number(newAmount) || 0;
     
     if (userId) {

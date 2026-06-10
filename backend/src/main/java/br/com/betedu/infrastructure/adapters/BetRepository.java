@@ -17,15 +17,15 @@ import java.util.UUID;
 public interface BetRepository extends JpaRepository<BetRecord, UUID> {
 
     /** Todas as apostas de um usuário, ordenadas por data decrescente. */
-    List<BetRecord> findByUserIdOrderByCreatedAtDesc(String userId);
+    List<BetRecord> findByUserIdOrderByCreatedAtDesc(UUID userId);
 
     /** Apostas de um usuário filtradas por jogo. */
-    List<BetRecord> findByUserIdAndGameTypeOrderByCreatedAtDesc(String userId, String gameType);
+    List<BetRecord> findByUserIdAndGameTypeOrderByCreatedAtDesc(UUID userId, String gameType);
 
     /**
      * Calcula o P&L total de um usuário (aggregate no banco, sem carregar todos os registros).
-     * netResult = payoutAmount - betAmount (negativo = prejuízo líquido).
+     * pnl = payoutAmount - betAmount (negativo = prejuízo líquido).
      */
-    @Query("SELECT COALESCE(SUM(b.netResult), 0) FROM BetRecord b WHERE b.userId = :userId")
-    java.math.BigDecimal sumNetResultByUserId(@Param("userId") String userId);
+    @Query("SELECT COALESCE(SUM(b.pnl), 0) FROM BetRecord b WHERE b.userId = :userId")
+    java.math.BigDecimal sumNetResultByUserId(@Param("userId") UUID userId);
 }

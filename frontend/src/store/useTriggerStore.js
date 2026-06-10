@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 
-const useTriggerStore = create((set, get) => ({
+const useTriggerStore = create((set) => ({
   triggers: [],
   triggerCounts: {},
 
