@@ -185,27 +185,35 @@ const useWalletStore = create((set, get) => ({
   },
 
   // ─── GOD MODE: altera saldo ───
-  setExactBalance: (newAmount) => {
+  setExactBalance: async (newAmount) => {
     const { userId, balanceHistory } = get();
     const numAmount = Number(newAmount) || 0;
     
     if (userId) {
-      supabase.from('profiles').update({ balance: numAmount }).eq('id', userId).catch(console.error);
-      supabase.from('balance_history').insert({
+      const { error } = await supabase.from('profiles').update({ balance: numAmount }).eq('id', userId);
+      if (error) {
+        console.error("Erro ao salvar saldo no Supabase:", error);
+        import('react-hot-toast').then(({ toast }) => {
+          toast.error('Erro ao salvar no banco. Verifique as permissões (RLS).');
+        });
+        return false; // Não atualiza localmente se falhar no banco
+      }
+      await supabase.from('balance_history').insert({
         user_id: userId,
         balance: numAmount,
         game_type: 'MANUAL_EDIT',
-      }).catch(console.error);
+      });
     }
     
-    set({
+    set((state) => ({
       balance: numAmount,
       lastChange: 0,
       balanceHistory: [
-        ...balanceHistory,
-        { label: `#${balanceHistory.length}`, saldo: numAmount, game: 'MANUAL_EDIT' },
+        ...(state.balanceHistory || []),
+        { label: `#${(state.balanceHistory || []).length}`, saldo: numAmount, game: 'MANUAL_EDIT' },
       ],
-    });
+    }));
+    return true;
   },
 
   // ─── Admin: altera saldo de QUALQUER usuário ───

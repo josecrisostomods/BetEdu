@@ -27,11 +27,13 @@ const ProfilePage = () => {
     setNewBalance(balance);
   }, [balance]);
 
-  const handleSaveBalance = () => {
-    setExactBalance(Number(newBalance));
-    setShowGodMode(false);
-    toast('Saldo alterado com sucesso!', { icon: '⚙️', style: { background: '#1a1d27', color: '#ffd700' } });
-    refreshProfile();
+  const handleSaveBalance = async () => {
+    const success = await setExactBalance(Number(newBalance));
+    if (success) {
+      setShowGodMode(false);
+      toast('Saldo alterado com sucesso!', { icon: '⚙️', style: { background: '#1a1d27', color: '#ffd700' } });
+      refreshProfile();
+    }
   };
 
   // KPIs
