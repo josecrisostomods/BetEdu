@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { buildDemoData } from './demoData';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -16,15 +17,19 @@ const demoProfile = {
   initial_balance: 1000,
 };
 
+const fake = buildDemoData();
+
 const tableData = {
-  profiles: [demoProfile],
-  balance_history: [{ balance: 1000, game_type: 'DEMO' }],
-  bets_history: [],
-  triggers_log: [],
+  profiles: [demoProfile, ...fake.profiles],
+  balance_history: [{ balance: 1000, game_type: 'DEMO' }, ...fake.history],
+  bets_history: fake.bets,
+  triggers_log: fake.triggers,
 };
 
 const createOfflineQuery = (tableName) => {
   let pendingInsert = null;
+  const filters = [];
+  const applyFilters = (rows) => rows.filter((r) => filters.every(([op, col, val]) => (op === 'eq' ? r[col] === val : r[col] !== val)));
 
   const query = {
     select() { return this; },
@@ -34,12 +39,13 @@ const createOfflineQuery = (tableName) => {
       return this; 
     },
     delete() { return this; },
-    eq() { return this; },
-    neq() { return this; },
+    eq(col, val) { filters.push(['eq', col, val]); return this; },
+    neq(col, val) { filters.push(['neq', col, val]); return this; },
     order() { return this; },
     limit() { return this; },
     single() {
-      return Promise.resolve({ data: tableData.profiles[0], error: null });
+      const rows = applyFilters(tableData[tableName] || []);
+      return Promise.resolve({ data: rows[0] ?? tableData.profiles[0], error: null });
     },
     then(resolve, reject) {
       if (pendingInsert) {
@@ -47,7 +53,7 @@ const createOfflineQuery = (tableName) => {
         tableData[tableName].push(...pendingInsert);
         pendingInsert = null;
       }
-      const data = tableData[tableName] || [];
+      const data = applyFilters(tableData[tableName] || []);
       return Promise.resolve({ data, error: null }).then(resolve, reject);
     },
     catch(reject) {

@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Legend
+  Tooltip, ResponsiveContainer, Legend, AreaChart, Area, ReferenceLine
 } from 'recharts';
 import {
   Users, TrendingUp, TrendingDown, DollarSign, Gamepad2,
-  Brain, RefreshCw, ChevronDown, ChevronUp, RotateCcw
+  Brain, RefreshCw, ChevronDown, ChevronUp, RotateCcw,
+  FileText, Image as ImageIcon, FileSpreadsheet
 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { exportElementAsPng, exportAdminCsv, exportAdminPdf } from '../utils/exportUtils';
 import { supabase } from '../lib/supabase';
 import useWalletStore from '../store/useWalletStore';
 import { getTriggerLabel } from '../components/biasEducation';
@@ -104,9 +107,74 @@ const AdminDashboard = () => {
   const topTrigger = triggerBarData[0];
   const topGame = gameBarData[0];
 
+  // ─── Dados extras dos gráficos (por jogo, por jogador, ao longo do tempo) ───
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const gameStatsData = Object.keys(GAME_LABELS).map((key) => {
+    const gb = allBets.filter(b => b.game_type === key);
+    const volume = gb.reduce((s, b) => s + Number(b.bet_amount || 0), 0);
+    const pnl = gb.reduce((s, b) => s + Number(b.pnl || 0), 0);
+    return {
+      key, game: GAME_LABELS[key], apostas: gb.length,
+      volume: r2(volume), retorno: r2(volume + pnl), pnl: r2(pnl),
+      rtp: volume > 0 ? r2(((volume + pnl) / volume) * 100) : 0,
+    };
+  }).filter(g => g.apostas > 0);
+
+  const userPnlData = allUsers.map((u) => ({
+    user: u.username,
+    pnl: r2(allBets.filter(b => b.user_id === u.id).reduce((s, b) => s + Number(b.pnl || 0), 0)),
+  })).sort((a, b) => a.pnl - b.pnl);
+
+  const dailyPnl = (() => {
+    const sorted = [...allBets].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const days = new Map();
+    let acc = 0;
+    sorted.forEach((b) => {
+      acc += Number(b.pnl || 0);
+      const key = new Date(b.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      days.set(key, { dia: key, acumulado: r2(acc), apostas: (days.get(key)?.apostas || 0) + 1 });
+    });
+    return [...days.values()];
+  })();
+  const tooltipStyle = { background: '#1a1d27', border: '1px solid #333', borderRadius: 8, color: '#fff' };
+
   // ─── Dados por usuário ───
   const getUserBets = (userId) => allBets.filter(b => b.user_id === userId);
   const getUserTriggers = (userId) => allTriggers.filter(t => t.user_id === userId);
+
+  // ─── Exportação (PDF / PNG / CSV) ───
+  const chartsRef = useRef(null);
+  const [exporting, setExporting] = useState(false);
+  const runExport = async (fn, okMsg) => {
+    setExporting(true);
+    try {
+      await fn();
+      toast.success(okMsg);
+    } catch (e) {
+      console.error(e);
+      toast.error('Não foi possível exportar. Tente novamente.');
+    } finally {
+      setExporting(false);
+    }
+  };
+  const handlePng = () => runExport(() => exportElementAsPng(chartsRef.current, 'admin-graficos'), 'Gráficos salvos em PNG');
+  const handleCsv = () => runExport(async () => exportAdminCsv({
+    users: allUsers, bets: allBets, triggers: allTriggers, gameLabels: GAME_LABELS, getTriggerLabel,
+    gameStatsData, dailyPnl,
+  }), 'Dados de todos os jogadores salvos em CSV');
+  const handlePdf = () => runExport(() => exportAdminPdf({
+    users: allUsers, bets: allBets, triggers: allTriggers,
+    kpis: [
+      ['Total de usuarios', String(totalUsers)],
+      ['Com saldo positivo', String(positiveUsers.length)],
+      ['Com saldo negativo', String(negativeUsers.length)],
+      ['Saldo medio', `R$ ${avgBalance.toFixed(2).replace('.', ',')}`],
+      ['Total de apostas', String(totalBets)],
+      ['Gatilhos ativados', String(totalTriggersCount)],
+      ['Usuarios com vieses', `${usersWithTriggers}/${totalUsers}`],
+    ],
+    gameBarData, triggerBarData, gameStatsData, dailyPnl, chartElement: chartsRef.current,
+  }), 'Relatório PDF gerado');
 
   if (loading) {
     return (
@@ -123,9 +191,20 @@ const AdminDashboard = () => {
           <h2 className="fw-bold mb-0" style={{ color: '#ffd700' }}>👑 Painel do Administrador</h2>
           <p className="text-muted mb-0">Visão geral de todos os usuários e suas trajetórias</p>
         </div>
-        <button className="btn btn-outline-warning" onClick={() => setRefreshKey(k => k + 1)}>
-          <RefreshCw size={18} className="me-2" /> Atualizar
-        </button>
+        <div className="d-flex flex-wrap gap-2">
+          <button className="btn btn-success d-flex align-items-center gap-2" onClick={handlePdf} disabled={exporting}>
+            <FileText size={16} /> Relatório PDF
+          </button>
+          <button className="btn btn-outline-light d-flex align-items-center gap-2" onClick={handlePng} disabled={exporting}>
+            <ImageIcon size={16} /> Gráficos PNG
+          </button>
+          <button className="btn btn-outline-light d-flex align-items-center gap-2" onClick={handleCsv} disabled={exporting}>
+            <FileSpreadsheet size={16} /> Dados CSV
+          </button>
+          <button className="btn btn-outline-warning" onClick={() => setRefreshKey(k => k + 1)}>
+            <RefreshCw size={18} className="me-2" /> Atualizar
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -181,6 +260,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Charts Row */}
+      <div ref={chartsRef} style={{ padding: 4 }}>
       <div className="row g-3 mb-4">
         {/* Pizza: Positivos vs Negativos */}
         <div className="col-12 col-md-4">
@@ -249,6 +329,104 @@ const AdminDashboard = () => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Gráficos extras */}
+      <div className="row g-3 mb-4">
+        <div className="col-12 col-lg-7">
+          <div className="glass-panel p-4 h-100">
+            <h5 className="fw-bold mb-1">Resultado Acumulado dos Jogadores</h5>
+            <p className="text-muted small mb-3">Soma do P&amp;L de todos os jogadores por dia. Abaixo de zero = lucro da casa.</p>
+            {dailyPnl.length > 0 ? (
+              <div style={{ height: 280 }}>
+                <ResponsiveContainer>
+                  <AreaChart data={dailyPnl} margin={{ top: 5, right: 15, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="gradAcc" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#ff3232" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#ff3232" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+                    <XAxis dataKey="dia" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
+                    <YAxis stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
+                    <ReferenceLine y={0} stroke="#888" strokeDasharray="4 4" />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`R$ ${Number(v).toFixed(2)}`, 'P&L acumulado']} />
+                    <Area type="monotone" dataKey="acumulado" stroke="#ff3232" strokeWidth={2} fill="url(#gradAcc)" dot={false} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            ) : <p className="text-muted text-center py-5">Sem apostas registradas</p>}
+          </div>
+        </div>
+        <div className="col-12 col-lg-5">
+          <div className="glass-panel p-4 h-100">
+            <h5 className="fw-bold mb-1">P&amp;L por Jogo</h5>
+            <p className="text-muted small mb-3">Quanto os jogadores ganharam (verde) ou perderam (vermelho) em cada jogo.</p>
+            {gameStatsData.length > 0 ? (
+              <div style={{ height: 280 }}>
+                <ResponsiveContainer>
+                  <BarChart data={gameStatsData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+                    <XAxis type="number" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
+                    <YAxis dataKey="game" type="category" stroke="#555" tick={{ fill: '#ccc', fontSize: 11 }} width={100} />
+                    <ReferenceLine x={0} stroke="#888" />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`R$ ${Number(v).toFixed(2)}`, 'P&L']} />
+                    <Bar dataKey="pnl" radius={[4, 4, 4, 4]}>
+                      {gameStatsData.map((g) => <Cell key={g.key} fill={g.pnl >= 0 ? '#00ff64' : '#ff3232'} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : <p className="text-muted text-center py-5">Sem apostas registradas</p>}
+          </div>
+        </div>
+      </div>
+
+      <div className="row g-3 mb-4">
+        <div className="col-12 col-lg-7">
+          <div className="glass-panel p-4 h-100">
+            <h5 className="fw-bold mb-1">P&amp;L por Jogador</h5>
+            <p className="text-muted small mb-3">Resultado líquido de cada jogador.</p>
+            {userPnlData.length > 0 ? (
+              <div style={{ height: Math.max(220, userPnlData.length * 34) }}>
+                <ResponsiveContainer>
+                  <BarChart data={userPnlData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+                    <XAxis type="number" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
+                    <YAxis dataKey="user" type="category" stroke="#555" tick={{ fill: '#ccc', fontSize: 11 }} width={100} />
+                    <ReferenceLine x={0} stroke="#888" />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`R$ ${Number(v).toFixed(2)}`, 'P&L']} />
+                    <Bar dataKey="pnl" radius={[4, 4, 4, 4]}>
+                      {userPnlData.map((u) => <Cell key={u.user} fill={u.pnl >= 0 ? '#00ff64' : '#ff3232'} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : <p className="text-muted text-center py-5">Nenhum usuário registrado</p>}
+          </div>
+        </div>
+        <div className="col-12 col-lg-5">
+          <div className="glass-panel p-4 h-100">
+            <h5 className="fw-bold mb-1">Retorno ao Jogador (RTP) por Jogo</h5>
+            <p className="text-muted small mb-3">Quanto volta de cada R$ 100 apostados. Abaixo de 100% a casa ganha.</p>
+            {gameStatsData.length > 0 ? (
+              <div style={{ height: Math.max(220, userPnlData.length * 34) }}>
+                <ResponsiveContainer>
+                  <BarChart data={gameStatsData} layout="vertical" margin={{ left: 10, right: 30 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+                    <XAxis type="number" domain={[0, (max) => Math.max(120, Math.ceil(max / 10) * 10)]} unit="%" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
+                    <YAxis dataKey="game" type="category" stroke="#555" tick={{ fill: '#ccc', fontSize: 11 }} width={100} />
+                    <ReferenceLine x={100} stroke="#ffd700" strokeDasharray="4 4" label={{ value: '100%', fill: '#ffd700', fontSize: 11, position: 'top' }} />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${Number(v).toFixed(1)}%`, 'RTP']} />
+                    <Bar dataKey="rtp" fill="#06b6d4" radius={[0, 6, 6, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : <p className="text-muted text-center py-5">Sem apostas registradas</p>}
+          </div>
+        </div>
+      </div>
       </div>
 
       {/* Tabela de Usuários */}

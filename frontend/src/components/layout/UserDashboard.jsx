@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
-import { Brain, Gamepad2, Gauge, Users } from 'lucide-react';
+import { Brain, Gamepad2, Gauge, Users, FileText, Image as ImageIcon, FileSpreadsheet } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { exportElementAsPng, exportDashboardCsv, exportDashboardPdf } from '../../utils/exportUtils';
 import useAuthStore from '../../store/useAuthStore';
 import useWalletStore from '../../store/useWalletStore';
 import useTriggerStore from '../../store/useTriggerStore';
@@ -57,11 +59,56 @@ const UserDashboard = () => {
 
   const formatBRL = (n) => `R$ ${n.toFixed(2)}`;
 
+  const chartRef = useRef(null);
+  const [exporting, setExporting] = useState(false);
+
+  const runExport = async (fn, okMsg) => {
+    setExporting(true);
+    try {
+      await fn();
+      toast.success(okMsg);
+    } catch (e) {
+      console.error(e);
+      toast.error('Não foi possível exportar. Tente novamente.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handlePng = () => runExport(() => exportElementAsPng(chartRef.current, 'evolucao-saldo'), 'Gráfico salvo em PNG');
+  const handleCsv = () => runExport(async () => exportDashboardCsv({ stats, gameLabels: GAME_LABELS, balanceHistory }), 'Dados salvos em CSV');
+  const handlePdf = () => runExport(() => exportDashboardPdf({
+    username: profile?.username,
+    kpis: [
+      ['Saldo atual', formatBRL(balance)],
+      ['Total de jogadas', String(totalPlays)],
+      ['Volume apostado', formatBRL(totalWagered)],
+      ['Total retornado', formatBRL(totalReturned)],
+      ['P&L (resultado liquido)', formatBRL(globalPnl)],
+      ['Taxa de retorno', `${returnRate.toFixed(1)}%`],
+    ],
+    stats,
+    gameLabels: GAME_LABELS,
+    triggers: triggerRanking,
+    chartElement: chartRef.current,
+  }), 'Relatório PDF gerado');
+
   return (
     <div className="container-fluid text-white">
       <div className="mb-4">
         <h2 className="fw-bold mb-0 text-neon-green">Dashboard Analítico</h2>
         <p className="text-muted">Acompanhe a matemática implacável da Casa de Apostas atuando sobre o seu saldo.</p>
+        <div className="d-flex flex-wrap gap-2">
+          <button className="btn btn-success btn-sm d-flex align-items-center gap-2" onClick={handlePdf} disabled={exporting}>
+            <FileText size={16} /> Relatório PDF
+          </button>
+          <button className="btn btn-outline-light btn-sm d-flex align-items-center gap-2" onClick={handlePng} disabled={exporting}>
+            <ImageIcon size={16} /> Gráfico PNG
+          </button>
+          <button className="btn btn-outline-light btn-sm d-flex align-items-center gap-2" onClick={handleCsv} disabled={exporting}>
+            <FileSpreadsheet size={16} /> Dados CSV
+          </button>
+        </div>
       </div>
 
       {/* KPIs Globais */}
@@ -112,7 +159,7 @@ const UserDashboard = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-4 mb-4">
+      <div className="glass-panel p-4 mb-4" ref={chartRef}>
         <h4 className="fw-bold mb-1">Evolução do Saldo ao Longo do Tempo</h4>
         <p className="text-muted small mb-4">Evidência matemática do House Edge drenando o capital a longo prazo.</p>
         <div style={{ width: '100%', height: 300 }}>
