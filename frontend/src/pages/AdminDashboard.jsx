@@ -384,7 +384,7 @@ const AdminDashboard = () => {
       </div>
 
       <div className="row g-3 mb-4">
-        <div className="col-12 col-lg-7">
+        <div className="col-12">
           <div className="glass-panel p-4 h-100">
             <h5 className="fw-bold mb-1">P&amp;L por Jogador</h5>
             <p className="text-muted small mb-3">Resultado líquido de cada jogador.</p>
@@ -404,26 +404,6 @@ const AdminDashboard = () => {
                 </ResponsiveContainer>
               </div>
             ) : <p className="text-muted text-center py-5">Nenhum usuário registrado</p>}
-          </div>
-        </div>
-        <div className="col-12 col-lg-5">
-          <div className="glass-panel p-4 h-100">
-            <h5 className="fw-bold mb-1">Retorno ao Jogador (RTP) por Jogo</h5>
-            <p className="text-muted small mb-3">Quanto volta de cada R$ 100 apostados. Abaixo de 100% a casa ganha.</p>
-            {gameStatsData.length > 0 ? (
-              <div style={{ height: Math.max(220, userPnlData.length * 34) }}>
-                <ResponsiveContainer>
-                  <BarChart data={gameStatsData} layout="vertical" margin={{ left: 10, right: 30 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
-                    <XAxis type="number" domain={[0, (max) => Math.max(120, Math.ceil(max / 10) * 10)]} unit="%" stroke="#555" tick={{ fill: '#888', fontSize: 11 }} />
-                    <YAxis dataKey="game" type="category" stroke="#555" tick={{ fill: '#ccc', fontSize: 11 }} width={100} />
-                    <ReferenceLine x={100} stroke="#ffd700" strokeDasharray="4 4" label={{ value: '100%', fill: '#ffd700', fontSize: 11, position: 'top' }} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${Number(v).toFixed(1)}%`, 'RTP']} />
-                    <Bar dataKey="rtp" fill="#06b6d4" radius={[0, 6, 6, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : <p className="text-muted text-center py-5">Sem apostas registradas</p>}
           </div>
         </div>
       </div>
